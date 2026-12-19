@@ -1,0 +1,16 @@
+import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/inter';
+import '@fontsource/cinzel/600.css';
+import '@fontsource/cinzel/700.css';
+import App from './App';
+import './styles.css';
+
+// Carry browser-saved settings and drawings over from the old "baazar." prefix.
+for (const key of Object.keys(localStorage)) {
+  if (!key.startsWith('baazar.')) continue;
+  const renamed = `baahzaar.${key.slice('baazar.'.length)}`;
+  if (localStorage.getItem(renamed) === null) localStorage.setItem(renamed, localStorage.getItem(key)!);
+  localStorage.removeItem(key);
+}
+
+createRoot(document.getElementById('root')!).render(<App />);

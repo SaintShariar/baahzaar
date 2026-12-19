@@ -1,0 +1,269 @@
+/** `time` is in chart seconds (UTC seconds shifted to the local timezone). */
+export type Candle = {
+  time: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+};
+
+export type Ticker = {
+  symbol: string;
+  last: number;
+  open: number;
+  high: number;
+  low: number;
+  volume: number;
+  quoteVolume: number;
+  name?: string;
+  assetClass?: AssetClass;
+  kind?: 'crypto' | 'equity' | 'etf' | 'index' | 'currency' | 'future' | 'economic';
+  currency?: string;
+  exchange?: string;
+  /** Display unit for non-price series, e.g. '%' for rates. */
+  unit?: string;
+  marketState?: MarketState;
+  /** Time of the last trade/quote in UTC seconds. */
+  marketTime?: number;
+};
+
+export type MarketState = 'live' | 'delayed' | 'pre' | 'post' | 'closed' | 'economic' | 'sim';
+
+/** Recent closes for an inline sparkline; `prevClose` is the reference for the day change. */
+export type Spark = { points: number[]; prevClose?: number };
+
+export type AssetClass = 'crypto' | 'stocks' | 'indices' | 'forex' | 'commodities' | 'realestate' | 'rates';
+
+export type CatalogEntry = { symbol: string; name: string; assetClass: AssetClass; unit?: string };
+
+export type SearchResult = { symbol: string; name: string; assetClass: AssetClass; exchange?: string };
+
+export const ASSET_CLASSES: { value: AssetClass; label: string }[] = [
+  { value: 'stocks', label: 'Stocks' },
+  { value: 'indices', label: 'Indices' },
+  { value: 'forex', label: 'Forex' },
+  { value: 'crypto', label: 'Crypto' },
+  { value: 'commodities', label: 'Commodities' },
+  { value: 'realestate', label: 'Real Estate' },
+  { value: 'rates', label: 'Rates & Loans' },
+];
+
+export type Interval = '1m' | '5m' | '15m' | '1h' | '4h' | '1d' | '1w';
+export type ChartType = 'candles' | 'bars' | 'heikin' | 'line' | 'area';
+export type ScaleMode = 'normal' | 'log' | 'percent';
+export type ChartLayout = '1' | '2' | '4';
+export type IndicatorKey =
+  | 'volume'
+  | 'sma'
+  | 'ema'
+  | 'bb'
+  | 'vwap'
+  | 'ichimoku'
+  | 'supertrend'
+  | 'pivots'
+  | 'vpvr'
+  | 'rsi'
+  | 'macd'
+  | 'stoch'
+  | 'atr';
+
+export type IndicatorParams = {
+  smaPeriod: number;
+  emaPeriod: number;
+  bbPeriod: number;
+  bbMult: number;
+  rsiPeriod: number;
+  macdFast: number;
+  macdSlow: number;
+  macdSignal: number;
+  stochK: number;
+  stochD: number;
+  atrPeriod: number;
+  stPeriod: number;
+  stMult: number;
+};
+
+export const DEFAULT_INDICATOR_PARAMS: IndicatorParams = {
+  smaPeriod: 20,
+  emaPeriod: 50,
+  bbPeriod: 20,
+  bbMult: 2,
+  rsiPeriod: 14,
+  macdFast: 12,
+  macdSlow: 26,
+  macdSignal: 9,
+  stochK: 14,
+  stochD: 3,
+  atrPeriod: 14,
+  stPeriod: 10,
+  stMult: 3,
+};
+
+export type CustomScript = {
+  id: string;
+  name: string;
+  formula: string;
+  color: string;
+  enabled: boolean;
+  pane: 'overlay' | 'separate';
+};
+
+export type WatchlistTab = {
+  id: string;
+  name: string;
+  symbols: string[];
+};
+
+export type Tool =
+  | 'cursor'
+  | 'trend'
+  | 'hline'
+  | 'fib'
+  | 'rect'
+  | 'channel'
+  | 'text'
+  | 'ruler'
+  | 'long'
+  | 'short'
+  | 'alert';
+
+type ChartPoint = { time: number; price: number };
+
+/** Drawing times are stored in UTC seconds so they survive timezone changes. */
+export type Drawing =
+  | { id?: string; kind: 'hline'; price: number; color?: string; label?: string }
+  | { id?: string; kind: 'trend'; a: ChartPoint; b: ChartPoint; color?: string }
+  | { id?: string; kind: 'fib'; a: ChartPoint; b: ChartPoint; color?: string }
+  | { id?: string; kind: 'rect'; a: ChartPoint; b: ChartPoint; color?: string }
+  | { id?: string; kind: 'channel'; a: ChartPoint; b: ChartPoint; offset: number; color?: string }
+  | { id?: string; kind: 'text'; a: ChartPoint; text: string; color?: string }
+  | { id?: string; kind: 'long'; a: ChartPoint; b: ChartPoint; stop: number; target: number }
+  | { id?: string; kind: 'short'; a: ChartPoint; b: ChartPoint; stop: number; target: number };
+
+export type PriceMarker = { id: string; price: number; color: string; title: string; dashed?: boolean };
+
+export type User = { id: number; email: string; name: string; createdAt: number };
+
+export type Alert = {
+  id: number;
+  symbol: string;
+  condition: 'above' | 'below';
+  price: number;
+  note: string;
+  status: 'active' | 'triggered';
+  createdAt: number;
+  triggeredAt: number | null;
+  triggeredPrice: number | null;
+};
+
+export type OrderSide = 'buy' | 'sell';
+export type OrderType = 'market' | 'limit' | 'stop' | 'stop_limit';
+
+export type Order = {
+  id: number;
+  symbol: string;
+  side: OrderSide;
+  type: OrderType;
+  qty: number;
+  price: number | null;
+  stopPrice: number | null;
+  stopLoss: number | null;
+  takeProfit: number | null;
+  status: 'open' | 'filled' | 'cancelled' | 'rejected';
+  fillPrice: number | null;
+  reason: string | null;
+  createdAt: number;
+  updatedAt: number;
+};
+
+export type Position = { symbol: string; qty: number; avgPrice: number };
+
+export type Portfolio = {
+  account: { cash: number; realizedPnl: number; startingCash: number };
+  positions: Position[];
+  openOrders: Order[];
+  history: Order[];
+};
+
+export type NewsItem = {
+  title: string;
+  link: string;
+  source: string;
+  publishedAt: string;
+  symbol?: string;
+};
+
+export type Impact = 'high' | 'medium' | 'low' | 'holiday' | 'none';
+
+export type CalendarEvent = {
+  id: string;
+  /** Release time in UTC milliseconds. */
+  ts: number;
+  title: string;
+  /** Currency code affected, e.g. USD, or "ALL". */
+  country: string;
+  impact: Impact;
+  allDay: boolean;
+  forecast: string;
+  previous: string;
+  actual: string;
+  actualSource?: string;
+};
+
+export type CalendarFeed = {
+  events: CalendarEvent[];
+  source: 'live' | 'cache' | 'sample';
+  fetchedAt: number | null;
+  coverage: { from: number; to: number } | null;
+  error: string | null;
+};
+
+export type TradeIdea = {
+  id: number;
+  userId: number;
+  authorName: string;
+  symbol: string;
+  interval: Interval;
+  bias: 'long' | 'short' | 'neutral';
+  title: string;
+  body: string;
+  entryPrice: number | null;
+  targetPrice: number | null;
+  stopPrice: number | null;
+  createdAt: number;
+};
+
+export const INTERVALS: { value: Interval; label: string }[] = [
+  { value: '1m', label: '1m' },
+  { value: '5m', label: '5m' },
+  { value: '15m', label: '15m' },
+  { value: '1h', label: '1H' },
+  { value: '4h', label: '4H' },
+  { value: '1d', label: '1D' },
+  { value: '1w', label: '1W' },
+];
+
+export const CHART_TYPES: { value: ChartType; label: string }[] = [
+  { value: 'candles', label: 'Candles' },
+  { value: 'bars', label: 'Bars' },
+  { value: 'heikin', label: 'Heikin Ashi' },
+  { value: 'line', label: 'Line' },
+  { value: 'area', label: 'Area' },
+];
+
+export const INDICATORS: { key: IndicatorKey; label: string; color: string; group: 'overlay' | 'oscillator' }[] = [
+  { key: 'volume', label: 'Volume', color: '#787b86', group: 'overlay' },
+  { key: 'sma', label: 'SMA', color: '#00e5ff', group: 'overlay' },
+  { key: 'ema', label: 'EMA', color: '#f72585', group: 'overlay' },
+  { key: 'bb', label: 'Bollinger Bands', color: '#4cc9f0', group: 'overlay' },
+  { key: 'vwap', label: 'VWAP', color: '#ffd166', group: 'overlay' },
+  { key: 'ichimoku', label: 'Ichimoku Cloud', color: '#00f5a0', group: 'overlay' },
+  { key: 'supertrend', label: 'Supertrend', color: '#ff9f1c', group: 'overlay' },
+  { key: 'pivots', label: 'Pivot Points', color: '#9b5de5', group: 'overlay' },
+  { key: 'vpvr', label: 'Volume Profile', color: '#38bdf8', group: 'overlay' },
+  { key: 'rsi', label: 'RSI', color: '#c77dff', group: 'oscillator' },
+  { key: 'macd', label: 'MACD', color: '#4cc9f0', group: 'oscillator' },
+  { key: 'stoch', label: 'Stochastic', color: '#f97316', group: 'oscillator' },
+  { key: 'atr', label: 'ATR', color: '#22d3ee', group: 'oscillator' },
+];
