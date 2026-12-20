@@ -1,0 +1,436 @@
+/* ---------------------------------------------------------------------------
+   Flip motion: a two-pose, stepped "flipbook" personality for the UI chrome.
+   Levels come from [data-flip] on .app (off | subtle | full). Only transform
+   and opacity are animated, and never on chart canvases.
+   --------------------------------------------------------------------------- */
+.app {
+  --flip-angle: 0deg;
+  --flip-lift: 0px;
+  --flip-skew: 0deg;
+  --flip-fade: 1;
+  --flip-ease: steps(2, jump-none);
+  --flip-dur: 0ms;
+  --flip-digit-dur: 0ms;
+  --flip-loops: 2;
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .86 0 0 0 0 .62 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.app[data-flip='subtle'] {
+  --flip-angle: -10deg;
+  --flip-lift: 3px;
+  --flip-fade: 0.5;
+  --flip-ease: steps(2, jump-none);
+  --flip-dur: 180ms;
+  --flip-digit-dur: 200ms;
+}
+
+.app[data-flip='full'] {
+  --flip-angle: -32deg;
+  --flip-lift: 9px;
+  --flip-skew: -4deg;
+  --flip-fade: 0.3;
+  --flip-ease: steps(2, jump-none);
+  --flip-dur: 300ms;
+  --flip-digit-dur: 420ms;
+  --flip-loops: infinite;
+}
+
+/* Pose A leans away, pose B snaps back past rest: alternating them reads as two
+   hand-drawn frames. steps(1, end) holds each keyframe with no in-betweens. */
+@keyframes flip-enter {
+  0% {
+    transform: perspective(640px) rotateX(var(--flip-angle)) skewX(var(--flip-skew)) translateY(var(--flip-lift));
+    opacity: var(--flip-fade);
+  }
+  50% {
+    transform: perspective(640px) rotateX(calc(var(--flip-angle) * -0.5)) skewX(calc(var(--flip-skew) * -1)) translateY(calc(var(--flip-lift) * -0.4));
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes flip-enter-full {
+  0%,
+  50% {
+    transform: perspective(640px) rotateX(var(--flip-angle)) skewX(var(--flip-skew)) translateY(var(--flip-lift));
+    opacity: var(--flip-fade);
+  }
+  25%,
+  75% {
+    transform: perspective(640px) rotateX(calc(var(--flip-angle) * -0.5)) skewX(calc(var(--flip-skew) * -1)) translateY(calc(var(--flip-lift) * -0.4));
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* 1. Page-flip entrance for list rows and cards. Scroll-scrubbed where the browser
+      supports view timelines; otherwise a one-shot stepped flip when first seen. */
+.flip-item,
+.alert-item,
+.rate-card {
+  transform-origin: 50% 0;
+}
+
+@supports (animation-timeline: view()) {
+  .app:not([data-flip='off']) :is(.flip-item, .alert-item, .rate-card) {
+    animation: flip-enter 1ms steps(1, end) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+
+  .app[data-flip='full'] :is(.flip-item, .alert-item, .rate-card) {
+    animation-name: flip-enter-full;
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  .app:not([data-flip='off']) .flip-item.flip-seen {
+    animation: flip-enter var(--flip-dur) steps(1, end) both;
+  }
+
+  .app[data-flip='full'] .flip-item.flip-seen {
+    animation-name: flip-enter-full;
+    animation-duration: 420ms;
+  }
+}
+
+/* While a list is being scrolled at Full, every row alternates between two drawn
+   poses with the scroll position (data-pose flips every few pixels). Uses the
+   individual translate/rotate properties so it composes with the entrance flip. */
+.app[data-flip='full'] [data-scrolling] :is(.flip-item, .alert-item, .rate-card) {
+  translate: 0 1px;
+  rotate: 0.6deg;
+}
+
+.app[data-flip='full'] [data-scrolling][data-pose='b'] :is(.flip-item, .alert-item, .rate-card) {
+  translate: 0 -2px;
+  rotate: -0.9deg;
+}
+
+.app[data-flip='subtle'] [data-scrolling][data-pose='b'] :is(.flip-item, .alert-item, .rate-card) {
+  translate: 0 -1px;
+}
+
+/* 2. Hand-cranked headers: the scroll container toggles data-pose every few pixels,
+      and the page glyph in each sticky header snaps between two drawn poses. */
+.pose-glyph {
+  display: none;
+}
+
+.app:not([data-flip='off']) .pose-glyph {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 9px;
+  height: 11px;
+  margin-right: 7px;
+  vertical-align: -1px;
+  border: 1.4px solid currentColor;
+  border-radius: 1.5px 4px 1.5px 1.5px;
+  color: var(--muted);
+  opacity: 0.75;
+  background: linear-gradient(225deg, currentColor 0 3px, transparent 3px);
+  transform-origin: 0 50%;
+}
+
+.app:not([data-flip='off']) [data-scrolling] .pose-glyph {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.app[data-flip='subtle'] [data-pose='b'] .pose-glyph {
+  transform: perspective(40px) rotateY(48deg);
+}
+
+.app[data-flip='full'] [data-pose='b'] .pose-glyph {
+  transform: perspective(40px) rotateY(70deg) skewY(-8deg);
+}
+
+.app[data-flip='full'] :is(.cal-day-name, .cal-day-date, .wl-group-title .class-dot) {
+  display: inline-block;
+}
+
+.app[data-flip='full'] [data-scrolling] :is(.cal-day-name, .wl-group-title .class-dot) {
+  translate: 0 1px;
+  rotate: 2deg;
+}
+
+.app[data-flip='full'] [data-scrolling][data-pose='b'] :is(.cal-day-name, .wl-group-title .class-dot) {
+  translate: 0 -3px;
+  rotate: -3deg;
+  color: var(--accent);
+}
+
+.app[data-flip='full'] [data-scrolling][data-pose='b'] .cal-day-date {
+  translate: 2px 0;
+}
+
+.app[data-flip='full'] [data-scrolling][data-pose='b'] .wl-group-title .class-dot {
+  scale: 1.5;
+}
+
+/* 3. Two-frame line icons: frame B only shows while the flip plays. */
+.flip-icon .flip-b {
+  opacity: 0;
+}
+
+@keyframes frame-a {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes frame-b {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.app:not([data-flip='off']) .rail-btn:hover .flip-icon .flip-a,
+.app:not([data-flip='off']) .rail-btn.on .flip-icon .flip-a {
+  animation: frame-a 0.34s steps(1, end) var(--flip-loops);
+}
+
+.app:not([data-flip='off']) .rail-btn:hover .flip-icon .flip-b,
+.app:not([data-flip='off']) .rail-btn.on .flip-icon .flip-b {
+  animation: frame-b 0.34s steps(1, end) var(--flip-loops);
+}
+
+/* An open panel's icon flips once, then rests. */
+.app[data-flip='full'] .rail-btn.on:not(:hover) .flip-icon :is(.flip-a, .flip-b) {
+  animation-iteration-count: 2;
+}
+
+/* At Full, rail icons also flip when they first appear and whenever their badge
+   count changes (the wrapper is re-keyed), and the open panel's icon flips in step
+   with its list while it scrolls. */
+.app[data-flip='full'] .rail-icon-wrap .flip-icon .flip-a {
+  animation: frame-a 0.34s steps(1, end) 2;
+}
+
+.app[data-flip='full'] .rail-icon-wrap .flip-icon .flip-b {
+  animation: frame-b 0.34s steps(1, end) 2;
+}
+
+.app[data-flip='full'][data-list-scrolling][data-scroll-pose='b'] .rail-btn.on .flip-icon .flip-a {
+  animation: none;
+  opacity: 0;
+}
+
+.app[data-flip='full'][data-list-scrolling][data-scroll-pose='b'] .rail-btn.on .flip-icon .flip-b {
+  animation: none;
+  opacity: 1;
+}
+
+.empty-flip {
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+.app:not([data-flip='off']) .empty-flip .flip-a {
+  animation: frame-a 1.3s steps(1, end) var(--flip-loops);
+}
+
+.app:not([data-flip='off']) .empty-flip .flip-b {
+  animation: frame-b 1.3s steps(1, end) var(--flip-loops);
+}
+
+.cal-empty .empty-flip {
+  display: block;
+  margin: 0 auto 10px;
+}
+
+/* 4. Split-flap price ticks: only changed characters flip, tinted by direction. */
+.flipnum {
+  display: inline-block;
+  white-space: pre;
+}
+
+.flipnum-tail {
+  display: inline-block;
+}
+
+.flipnum-tail.up {
+  --flip-tint: var(--up);
+}
+
+.flipnum-tail.down {
+  --flip-tint: var(--down);
+}
+
+.flip-digit {
+  display: inline-block;
+  transform-origin: 50% 58%;
+  animation: digit-flip var(--flip-digit-dur) steps(1, end) both;
+}
+
+.app[data-flip='full'] .flip-digit {
+  animation-name: digit-flip-full;
+}
+
+@keyframes digit-flip {
+  0% {
+    transform: perspective(120px) rotateX(-78deg);
+    color: var(--flip-tint, currentColor);
+  }
+  50% {
+    transform: perspective(120px) rotateX(40deg) translateY(1px);
+    color: var(--flip-tint, currentColor);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes digit-flip-full {
+  0%,
+  50% {
+    transform: perspective(120px) rotateX(-80deg) translateY(-2px);
+    color: var(--flip-tint, currentColor);
+  }
+  25%,
+  75% {
+    transform: perspective(120px) rotateX(50deg) translateY(2px) scaleY(0.85);
+    color: var(--flip-tint, currentColor);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* 5. Paper and ink: subtle grain plus an offset "registration" shadow on hover. */
+:is(.details.ink-card, .ticket-summary, .rate-card, .alert-item, .cal-detail) {
+  position: relative;
+}
+
+:is(.details.ink-card, .ticket-summary, .rate-card, .cal-detail)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: var(--paper);
+  opacity: 0.035;
+  mix-blend-mode: screen;
+}
+
+.app:not([data-flip='off']) :is(.ticket-summary, .rate-card, .alert-item, .cal-detail) {
+  transition: box-shadow 160ms var(--flip-ease), transform 160ms var(--flip-ease);
+}
+
+.app:not([data-flip='off']) :is(.ticket-summary, .rate-card, .alert-item):hover {
+  transform: translate(-1px, -1px);
+  box-shadow:
+    2px 2px 0 rgb(var(--accent-rgb) / 0.32),
+    3px 3px 0 rgb(var(--cyan-rgb) / 0.12);
+}
+
+/* 6. Panels, menus and the calendar open with a short stepped page turn. */
+@keyframes panel-flip {
+  from {
+    transform: perspective(900px) rotateY(-16deg) translateX(10px);
+    opacity: var(--flip-fade);
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-flip {
+  from {
+    transform: perspective(900px) rotateX(14deg) translateY(22px);
+    opacity: var(--flip-fade);
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes menu-flip {
+  from {
+    transform: perspective(500px) rotateX(-18deg) translateY(-4px);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.app:not([data-flip='off']) .sidebar {
+  transform-origin: 100% 50%;
+  animation: panel-flip var(--flip-dur) var(--flip-ease) both;
+}
+
+.app:not([data-flip='off']) .dropdown-menu,
+.app:not([data-flip='off']) .object-tree,
+.app:not([data-flip='off']) .dw-editbar {
+  transform-origin: 50% 0;
+  animation: menu-flip 150ms steps(2, jump-none) both;
+}
+
+.app:not([data-flip='off']) .dw-editbar {
+  transform-origin: 50% 100%;
+  animation-name: menu-flip-centered;
+}
+
+@keyframes menu-flip-centered {
+  from {
+    transform: translateX(-50%) perspective(500px) rotateX(18deg) translateY(4px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(-50%);
+    opacity: 1;
+  }
+}
+
+.app:not([data-flip='off']) .cal-view {
+  transform-origin: 50% 0;
+  animation: menu-flip var(--flip-dur) var(--flip-ease) both;
+}
+
+@media (max-width: 767px) {
+  .app:not([data-flip='off']) .sidebar {
+    transform-origin: 50% 100%;
+    animation-name: sheet-flip;
+  }
+}
+
+/* Motion off or requested reduced: everything settles in place. */
+@media (prefers-reduced-motion: reduce) {
+  .flip-item,
+  .alert-item,
+  .rate-card,
+  .flip-digit,
+  .pose-glyph,
+  .cal-day-name,
+  .cal-day-date,
+  .wl-group-title .class-dot,
+  .rail-icon-wrap .flip-icon g {
+    animation: none !important;
+    transform: none !important;
+    translate: none !important;
+    rotate: none !important;
+    scale: none !important;
+  }
+}

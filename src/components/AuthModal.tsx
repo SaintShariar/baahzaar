@@ -11,7 +11,8 @@ const PERKS = [
 ];
 
 export default function AuthModal({ initialMode, reason, onClose }: Props) {
-  const { login, register } = useAuth();
+  const { user, login, register, continueAsGuest } = useAuth();
+  const isGuest = !!user?.isGuest;
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -40,7 +41,25 @@ export default function AuthModal({ initialMode, reason, onClose }: Props) {
     }
   };
 
+  const guest = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await continueAsGuest();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const isLogin = mode === 'login';
+  const title = isLogin ? 'Welcome back' : isGuest ? 'Save your guest account' : 'Create your account';
+  const subtitle = isLogin
+    ? 'Sign in to pick up where you left off.'
+    : isGuest
+      ? 'Your balance, positions and order history carry over.'
+      : 'Free forever. No card required.';
 
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
@@ -65,8 +84,8 @@ export default function AuthModal({ initialMode, reason, onClose }: Props) {
           <button type="button" className="icon-btn auth-close" onClick={onClose} aria-label="Close">
             ×
           </button>
-          <h3>{isLogin ? 'Welcome back' : 'Create your account'}</h3>
-          <p className="muted">{reason ?? (isLogin ? 'Sign in to pick up where you left off.' : 'Free forever. No card required.')}</p>
+          <h3>{title}</h3>
+          <p className="muted">{reason ?? subtitle}</p>
 
           {!isLogin && (
             <label className="field">
@@ -104,8 +123,20 @@ export default function AuthModal({ initialMode, reason, onClose }: Props) {
           {error && <div className="form-error">{error}</div>}
 
           <button className="btn primary block" disabled={busy}>
-            {busy ? <span className="spinner" /> : isLogin ? 'Sign in' : 'Create account'}
+            {busy ? <span className="spinner" /> : isLogin ? 'Sign in' : isGuest ? 'Save account' : 'Create account'}
           </button>
+
+          {!user && (
+            <>
+              <div className="auth-or">
+                <span>or</span>
+              </div>
+              <button type="button" className="btn ghost block guest-btn" disabled={busy} onClick={guest}>
+                Continue as guest
+              </button>
+              <p className="muted small center guest-note">Paper trade instantly with $100,000. No email needed.</p>
+            </>
+          )}
 
           <p className="muted center">
             {isLogin ? 'New to Baahzaar?' : 'Already have an account?'}{' '}

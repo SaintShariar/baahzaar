@@ -1,0 +1,491 @@
+/* ---------------------------------------------------------------------------
+   Millennium themes: turn-of-the-century consumer-electronics futurism.
+   Brushed titanium and pearl chassis, lavender metallic, ice-cyan LCD readouts,
+   orange status LEDs, frosted acrylic panels. Dark "Millennium" and light
+   "Millennium Pearl" share every flourish below through [data-y2k] on <html>;
+   only the tokens differ.
+   --------------------------------------------------------------------------- */
+:root[data-theme='millennium'] {
+  --bg: #0e0c1d;
+  --bg-raised: #141129;
+  --panel: #1b1836;
+  --panel-glass: rgba(27, 24, 54, 0.78);
+  --hover: #262150;
+  --border: rgba(190, 178, 255, 0.15);
+  --border-strong: rgba(200, 190, 255, 0.3);
+  --text: #dedaf2;
+  --text-strong: #f7f5ff;
+  --muted: #a19bc8;
+  --accent: #9f8cff;
+  --accent-strong: #7b63ff;
+  --accent-hi: #d2c9ff;
+  --accent-rgb: 159 140 255;
+  --accent-soft: rgba(159, 140, 255, 0.16);
+  --accent-glow: rgba(159, 140, 255, 0.38);
+  --on-accent: #120d2e;
+  --cyan: #5ef2ff;
+  --cyan-rgb: 94 242 255;
+  --cyan-soft: rgba(94, 242, 255, 0.13);
+  --up: #3df5c4;
+  --up-rgb: 61 245 196;
+  --up-soft: rgba(61, 245, 196, 0.13);
+  --up-glow: rgba(61, 245, 196, 0.34);
+  --down: #ff5c9d;
+  --down-rgb: 255 92 157;
+  --down-soft: rgba(255, 92, 157, 0.14);
+  --down-glow: rgba(255, 92, 157, 0.34);
+  --info: #7cc8ff;
+  --led: #ff9b3d;
+  --tint-rgb: 170 160 255;
+  --surface-rgb: 16 13 36;
+  --shade-rgb: 6 4 18;
+  --shadow: 0 14px 36px rgba(4, 2, 16, 0.62);
+
+  --c-stocks: #7cc8ff;
+  --c-indices: #b9a6ff;
+  --c-forex: #5ef2ff;
+  --c-crypto: #ffb35c;
+  --c-commodities: #ffd98a;
+  --c-realestate: #3df5c4;
+  --c-rates: #ff8ac0;
+
+  --chassis: linear-gradient(180deg, #36315f 0%, #25214a 44%, #1b1839 56%, #221e43 100%);
+  --chassis-grain: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px);
+  --specular: rgba(255, 255, 255, 0.24);
+  --bevel-hi: rgba(255, 255, 255, 0.2);
+  --bevel-lo: rgba(0, 0, 0, 0.45);
+  --wordmark: linear-gradient(180deg, #ffffff 0%, #e2ddff 36%, #9488d6 52%, #efecff 68%, #b9b0ec 100%);
+  --pearl-frame: #f1eef9;
+  --texture: radial-gradient(rgba(180, 170, 255, 0.11) 1px, transparent 1.2px);
+  --scanline: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
+  --lcd-glow: 0 0 8px rgba(94, 242, 255, 0.35);
+  --font-lcd: 'Share Tech Mono', ui-monospace, 'Cascadia Mono', monospace;
+  color-scheme: dark;
+}
+
+:root[data-theme='pearl'] {
+  --bg: #e9e7f1;
+  --bg-raised: #f3f2f8;
+  --panel: #fbfaff;
+  --panel-glass: rgba(250, 249, 255, 0.82);
+  --hover: #dfdcee;
+  --border: rgba(72, 58, 150, 0.14);
+  --border-strong: rgba(72, 58, 150, 0.27);
+  --text: #2b2648;
+  --text-strong: #15122b;
+  --muted: #5d5880;
+  --accent: #6449e0;
+  --accent-strong: #4f33cc;
+  --accent-hi: #9a86ff;
+  --accent-rgb: 100 73 224;
+  --accent-soft: rgba(100, 73, 224, 0.12);
+  --accent-glow: rgba(100, 73, 224, 0.26);
+  --on-accent: #ffffff;
+  --cyan: #087f96;
+  --cyan-rgb: 8 127 150;
+  --cyan-soft: rgba(8, 127, 150, 0.11);
+  --up: #06855e;
+  --up-rgb: 6 133 94;
+  --up-soft: rgba(6, 133, 94, 0.11);
+  --up-glow: rgba(6, 133, 94, 0.2);
+  --down: #cc1f63;
+  --down-rgb: 204 31 99;
+  --down-soft: rgba(204, 31, 99, 0.1);
+  --down-glow: rgba(204, 31, 99, 0.2);
+  --info: #2a6fd6;
+  --led: #c75f00;
+  --tint-rgb: 90 76 170;
+  --surface-rgb: 246 245 252;
+  --shade-rgb: 30 24 60;
+  --shadow: 0 14px 36px rgba(40, 32, 90, 0.18);
+
+  --c-stocks: #2a6fd6;
+  --c-indices: #6449e0;
+  --c-forex: #087f96;
+  --c-crypto: #c75f00;
+  --c-commodities: #9a6b00;
+  --c-realestate: #06855e;
+  --c-rates: #cc1f63;
+
+  --chassis: linear-gradient(180deg, #ffffff 0%, #ebe9f4 44%, #dcd9ea 56%, #e7e5f1 100%);
+  --chassis-grain: repeating-linear-gradient(90deg, rgba(90, 80, 150, 0.025) 0 1px, transparent 1px 3px);
+  --specular: rgba(255, 255, 255, 0.95);
+  --bevel-hi: rgba(255, 255, 255, 0.85);
+  --bevel-lo: rgba(60, 48, 120, 0.16);
+  --wordmark: linear-gradient(180deg, #8a7fd0 0%, #4a3d9c 44%, #241b63 54%, #6a5cc4 78%, #4a3d9c 100%);
+  --pearl-frame: #ffffff;
+  --texture: radial-gradient(rgba(90, 76, 170, 0.1) 1px, transparent 1.2px);
+  --scanline: repeating-linear-gradient(0deg, rgba(90, 76, 170, 0.025) 0 1px, transparent 1px 3px);
+  --lcd-glow: none;
+  --font-lcd: 'Share Tech Mono', ui-monospace, 'Cascadia Mono', monospace;
+  color-scheme: light;
+}
+
+/* Theme picker swatches (shown for every theme). */
+.theme-segment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.theme-segment button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.theme-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.sw-millennium {
+  background: conic-gradient(from 210deg, #0e0c1d 0 35%, #9f8cff 35% 70%, #5ef2ff 70%);
+}
+
+.sw-pearl {
+  background: conic-gradient(from 210deg, #f3f2f8 0 40%, #6449e0 40% 72%, #087f96 72%);
+}
+
+.sw-arcade {
+  background: conic-gradient(from 210deg, #060911 0 40%, #ffb020 40% 70%, #00d9ff 70%);
+}
+
+.sw-clean {
+  background: conic-gradient(from 210deg, #171b24 0 50%, #f5a524 50% 75%, #16b979 75%);
+}
+
+/* ---------- Shell ---------- */
+html[data-y2k],
+html[data-y2k] body,
+html[data-y2k] #root {
+  background: var(--bg);
+}
+
+:root[data-y2k] .app {
+  background: linear-gradient(90deg, rgb(var(--accent-rgb) / 0.26), rgb(var(--cyan-rgb) / 0.16) 50%, rgb(var(--accent-rgb) / 0.26));
+}
+
+:root[data-y2k] ::selection {
+  background: rgb(var(--accent-rgb) / 0.35);
+}
+
+:root[data-y2k] :focus-visible {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / 0.22);
+}
+
+:root[data-y2k] * {
+  scrollbar-color: rgb(var(--accent-rgb) / 0.4) transparent;
+}
+
+/* Brushed-titanium top bar with a 1px specular edge. */
+:root[data-y2k] .topbar {
+  background: var(--chassis-grain), var(--chassis);
+  box-shadow:
+    inset 0 1px 0 var(--specular),
+    inset 0 -1px 0 var(--bevel-lo),
+    0 1px 0 rgb(var(--accent-rgb) / 0.22);
+}
+
+:root[data-y2k] .statusbar {
+  background: var(--chassis-grain), var(--chassis);
+  box-shadow: inset 0 1px 0 var(--bevel-hi);
+}
+
+:root[data-y2k] .toolbar,
+:root[data-y2k] .rail {
+  background: var(--scanline), var(--bg);
+}
+
+/* Wordmark in chrome; the artwork gets a pearl frame. */
+:root[data-y2k] .brand-name {
+  background: var(--wordmark);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgb(var(--shade-rgb) / 0.45));
+}
+
+:root[data-theme='pearl'] .brand-name {
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
+}
+
+:root[data-y2k] .brand-mark {
+  box-shadow:
+    0 0 0 1px var(--pearl-frame),
+    0 0 0 3px rgb(var(--accent-rgb) / 0.35),
+    0 4px 14px rgb(var(--shade-rgb) / 0.45);
+}
+
+:root[data-y2k] .brand-logo {
+  background: var(--pearl-frame);
+  padding: 6px;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 1px rgba(255, 255, 255, 0.7),
+    0 0 0 5px rgb(var(--accent-rgb) / 0.18),
+    0 0 0 6px rgb(var(--cyan-rgb) / 0.35),
+    0 24px 60px rgb(var(--shade-rgb) / 0.5);
+}
+
+:root[data-y2k] .brand-logo img {
+  border-radius: 13px;
+}
+
+:root[data-y2k] .splash-tagline {
+  color: var(--muted);
+}
+
+:root[data-y2k] .splash {
+  background:
+    radial-gradient(640px 420px at 50% 35%, rgb(var(--accent-rgb) / 0.16), transparent 70%),
+    radial-gradient(500px 340px at 50% 60%, rgb(var(--cyan-rgb) / 0.1), transparent 70%),
+    var(--texture) 0 0 / 22px 22px,
+    var(--bg);
+}
+
+/* ---------- Beveled capsule controls ---------- */
+:root[data-y2k] .btn.primary {
+  background: linear-gradient(180deg, var(--accent-hi) 0%, var(--accent) 46%, var(--accent-strong) 54%, var(--accent) 100%);
+  color: var(--on-accent);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    inset 0 0 12px rgba(255, 255, 255, 0.18),
+    0 4px 16px var(--accent-glow);
+}
+
+:root[data-theme='millennium'] .btn.primary {
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(30, 16, 90, 0.55);
+}
+
+:root[data-y2k] .btn.ghost {
+  background: linear-gradient(180deg, rgb(var(--tint-rgb) / 0.16), rgb(var(--tint-rgb) / 0.05));
+  border-color: var(--border-strong);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--bevel-hi), inset 0 -1px 0 var(--bevel-lo);
+}
+
+:root[data-y2k] .btn.buy {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--up) 60%, #fff) 0%, var(--up) 48%, color-mix(in srgb, var(--up) 80%, #000) 52%, var(--up) 100%);
+  color: #04261b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.2), 0 6px 20px var(--up-glow);
+}
+
+:root[data-y2k] :is(.btn.sell, .btn.danger) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--down) 60%, #fff) 0%, var(--down) 48%, color-mix(in srgb, var(--down) 80%, #000) 52%, var(--down) 100%);
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(80, 0, 30, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 10px rgba(255, 255, 255, 0.16), 0 6px 20px var(--down-glow);
+}
+
+:root[data-theme='pearl'] .btn.buy {
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 50, 30, 0.45);
+}
+
+:root[data-y2k] :is(.tb-btn.selected, .rail-btn.on, .tool.selected, .menu-segment button.on, .layout-opt.on) {
+  color: var(--text-strong);
+  background: linear-gradient(180deg, rgb(var(--accent-rgb) / 0.42), rgb(var(--accent-rgb) / 0.16) 52%, rgb(var(--accent-rgb) / 0.24));
+  border-color: rgb(var(--accent-rgb) / 0.55);
+  box-shadow:
+    inset 0 1px 0 var(--bevel-hi),
+    inset 0 0 10px rgb(var(--accent-rgb) / 0.28),
+    0 0 14px rgb(var(--accent-rgb) / 0.22);
+}
+
+:root[data-theme='pearl'] :is(.tb-btn.selected, .rail-btn.on, .tool.selected, .menu-segment button.on, .layout-opt.on) {
+  color: var(--accent-strong);
+}
+
+:root[data-y2k] .tb-btn {
+  border-radius: 999px;
+}
+
+:root[data-y2k] .tb-btn:hover,
+:root[data-y2k] .tb-btn.active {
+  background: linear-gradient(180deg, rgb(var(--tint-rgb) / 0.2), rgb(var(--tint-rgb) / 0.07));
+  box-shadow: inset 0 1px 0 var(--bevel-hi);
+}
+
+:root[data-y2k] .symbol-btn {
+  background: linear-gradient(180deg, rgb(var(--surface-rgb) / 0.55), rgb(var(--surface-rgb) / 0.85));
+  border-color: var(--border-strong);
+  box-shadow: inset 0 1px 2px rgb(var(--shade-rgb) / 0.35), 0 1px 0 var(--bevel-hi);
+}
+
+:root[data-y2k] .fx-toggle.on {
+  color: var(--cyan);
+  background: linear-gradient(180deg, rgb(var(--cyan-rgb) / 0.2), rgb(var(--cyan-rgb) / 0.06));
+  border-color: rgb(var(--cyan-rgb) / 0.5);
+  box-shadow: inset 0 1px 0 var(--bevel-hi), 0 0 12px rgb(var(--cyan-rgb) / 0.2);
+}
+
+:root[data-y2k] .badge,
+:root[data-y2k] .rail-badge {
+  background: linear-gradient(180deg, #ffc58a, var(--led));
+  color: #2a1200;
+  box-shadow: 0 0 8px rgb(255 155 61 / 0.55);
+}
+
+/* Capsule tabs instead of underlines. */
+:root[data-y2k] :is(.bp-tab, .tabs-inline button) {
+  box-shadow: none;
+  border-radius: 999px;
+}
+
+:root[data-y2k] .bp-tab {
+  height: 28px;
+  padding: 0 12px;
+  margin: 6px 0;
+}
+
+:root[data-y2k] .tabs-inline {
+  gap: 4px;
+  border-bottom: none;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(var(--surface-rgb) / 0.6);
+  box-shadow: inset 0 1px 3px rgb(var(--shade-rgb) / 0.35);
+}
+
+:root[data-y2k] .tabs-inline button {
+  flex: 1;
+  padding: 6px 10px;
+}
+
+:root[data-y2k] :is(.bp-tab.on, .tabs-inline button.on) {
+  color: var(--text-strong);
+  background: linear-gradient(180deg, rgb(var(--accent-rgb) / 0.38), rgb(var(--accent-rgb) / 0.14));
+  box-shadow: inset 0 1px 0 var(--bevel-hi), inset 0 0 0 1px rgb(var(--accent-rgb) / 0.45);
+}
+
+/* ---------- Glowing status LEDs ---------- */
+:root[data-y2k] .mode {
+  background: linear-gradient(180deg, rgb(var(--surface-rgb) / 0.5), rgb(var(--surface-rgb) / 0.9));
+  box-shadow: inset 0 1px 2px rgb(var(--shade-rgb) / 0.4), 0 1px 0 var(--bevel-hi);
+  font-family: var(--font-lcd);
+  letter-spacing: 1.2px;
+}
+
+:root[data-y2k] .mode-dot {
+  width: 8px;
+  height: 8px;
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, currentColor 55%, color-mix(in srgb, currentColor 60%, #000) 100%);
+  box-shadow: 0 0 6px currentColor, 0 0 12px currentColor;
+}
+
+:root[data-y2k] .mode.live .mode-dot {
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, var(--up) 55%, color-mix(in srgb, var(--up) 60%, #000) 100%);
+  animation: led-blink 1.6s steps(1, end) infinite;
+}
+
+:root[data-y2k] .mode.demo {
+  color: var(--led);
+  border-color: rgb(255 155 61 / 0.4);
+}
+
+:root[data-y2k] .mode.demo .mode-dot {
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, var(--led) 55%, #8a3d00 100%);
+}
+
+@keyframes led-blink {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- Frosted acrylic panels ---------- */
+:root[data-y2k] :is(.dropdown-menu, .modal, .auth-modal, .object-tree) {
+  border-color: var(--border-strong);
+  box-shadow:
+    inset 0 1px 0 var(--bevel-hi),
+    0 0 0 1px rgb(var(--accent-rgb) / 0.08),
+    var(--shadow);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-y2k] {
+    --panel-glass: var(--panel);
+  }
+}
+
+:root[data-y2k] .modal-backdrop {
+  background: rgb(var(--shade-rgb) / 0.55);
+}
+
+:root[data-y2k] .panel-header {
+  background: linear-gradient(180deg, rgb(var(--tint-rgb) / 0.1), transparent);
+  box-shadow: inset 0 1px 0 var(--bevel-hi);
+  letter-spacing: 0.2px;
+}
+
+:root[data-y2k] .sidebar {
+  background: var(--texture) 0 0 / 18px 18px, var(--bg-raised);
+}
+
+:root[data-y2k] :is(.empty, .bp-empty, .cal-empty) {
+  background: var(--texture) 0 0 / 14px 14px;
+  border-radius: 12px;
+}
+
+/* ---------- Chart stage ---------- */
+:root[data-y2k] .chart-wrap {
+  background: var(--bg);
+}
+
+:root[data-y2k] .chart-arcade .chart-backdrop {
+  background:
+    radial-gradient(ellipse 70% 55% at 62% 38%, rgb(var(--accent-rgb) / 0.12), transparent 72%),
+    radial-gradient(ellipse 50% 42% at 18% 84%, rgb(var(--cyan-rgb) / 0.08), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 88%, var(--accent)) 0%, var(--bg) 100%);
+}
+
+:root[data-y2k] .chart-arcade .chart-backdrop::after {
+  background-image: var(--texture), var(--scanline);
+  background-size: 24px 24px, auto;
+  opacity: 0.8;
+}
+
+:root[data-y2k] .legend-card {
+  box-shadow: inset 0 1px 0 var(--bevel-hi), 0 6px 18px rgb(var(--shade-rgb) / 0.3);
+  border: 1px solid var(--border);
+}
+
+/* ---------- LCD numeric readouts ---------- */
+:root[data-y2k] :is(.legend-live-price, .wl-price, .flipnum, .big, .legend-ohlc b, .bp-mini-stat b, .ticket-price b, .cal-num) {
+  font-family: var(--font-lcd);
+  letter-spacing: 0.02em;
+}
+
+:root[data-y2k] .legend-live-price {
+  text-shadow: var(--lcd-glow);
+}
+
+:root[data-theme='millennium'] .wl-row.active .wl-price {
+  color: var(--cyan);
+  text-shadow: var(--lcd-glow);
+}
+
+/* ---------- Pearl: lift dark-only details ---------- */
+:root[data-theme='pearl'] .coin,
+:root[data-theme='pearl'] .avatar {
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+:root[data-theme='pearl'] .chart-arcade .chart-backdrop {
+  background:
+    radial-gradient(ellipse 70% 55% at 62% 38%, rgb(var(--accent-rgb) / 0.07), transparent 72%),
+    linear-gradient(180deg, #f8f7fc 0%, #eceaf4 100%);
+}

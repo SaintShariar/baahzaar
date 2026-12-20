@@ -7,6 +7,8 @@ type Props = {
   canRedo: boolean;
   drawingCount: number;
   mobileOpen?: boolean;
+  floating?: boolean;
+  objectsOpen?: boolean;
   onTool: (t: Tool) => void;
   onToggleMagnet: () => void;
   onUndo: () => void;
@@ -24,7 +26,7 @@ const TOOLS: { value: Tool; title: string; icon: React.ReactNode }[] = [
   },
   {
     value: 'trend',
-    title: 'Trend line (T)',
+    title: 'Trend line',
     icon: (
       <>
         <path d="M6 22L22 6" />
@@ -35,7 +37,7 @@ const TOOLS: { value: Tool; title: string; icon: React.ReactNode }[] = [
   },
   {
     value: 'hline',
-    title: 'Horizontal line (H)',
+    title: 'Horizontal line',
     icon: (
       <>
         <path d="M3 14h22" />
@@ -45,7 +47,7 @@ const TOOLS: { value: Tool; title: string; icon: React.ReactNode }[] = [
   },
   {
     value: 'fib',
-    title: 'Fib retracement (F)',
+    title: 'Fib retracement',
     icon: (
       <>
         <path d="M4 6h20M4 11h20M4 17h20M4 22h20" strokeLinecap="round" />
@@ -65,7 +67,7 @@ const TOOLS: { value: Tool; title: string; icon: React.ReactNode }[] = [
   },
   {
     value: 'rect',
-    title: 'Rectangle / Zone (R)',
+    title: 'Rectangle / zone',
     icon: <rect x="5" y="7" width="18" height="14" rx="2" fill="currentColor" fillOpacity="0.14" />,
   },
   {
@@ -95,7 +97,7 @@ const TOOLS: { value: Tool; title: string; icon: React.ReactNode }[] = [
   },
   {
     value: 'ruler',
-    title: 'Measure / Ruler (M)',
+    title: 'Measure',
     icon: (
       <>
         <path d="M5 20L20 5l3 3L8 23z" />
@@ -111,14 +113,15 @@ const TOOLS: { value: Tool; title: string; icon: React.ReactNode }[] = [
 ];
 
 export default function Toolbar(props: Props) {
-  const { tool, magnet, canUndo, canRedo, drawingCount, mobileOpen = false } = props;
+  const { tool, magnet, canUndo, canRedo, drawingCount, mobileOpen = false, floating = false, objectsOpen = false } = props;
   return (
-    <aside className={`toolbar ${mobileOpen ? 'mobile-open' : ''}`} aria-label="Drawing tools">
+    <aside className={`toolbar ${mobileOpen ? 'mobile-open' : ''} ${floating ? 'floating' : ''}`} aria-label="Drawing tools">
       {TOOLS.map((t) => (
         <button
           key={t.value}
           className={`tool ${tool === t.value ? 'selected' : ''}`}
           data-tip={t.title}
+          data-tip-side={floating ? 'right' : undefined}
           aria-label={t.title}
           aria-pressed={tool === t.value}
           onClick={() => {
@@ -134,7 +137,7 @@ export default function Toolbar(props: Props) {
       <div className="toolbar-sep" />
       <button
         className={`tool ${magnet ? 'selected' : ''}`}
-        data-tip="Magnet snap OHLC"
+        data-tip={magnet ? 'Magnet on: snaps to OHLC (Shift+M)' : 'Magnet: snap to OHLC (Shift+M)'}
         aria-label="Magnet mode"
         aria-pressed={magnet}
         onClick={props.onToggleMagnet}
@@ -155,7 +158,13 @@ export default function Toolbar(props: Props) {
           <path d="M4 20v-7a4 4 0 014-4h12" strokeLinecap="round" />
         </svg>
       </button>
-      <button className="tool tool-count" data-tip={`Drawings (${drawingCount})`} aria-label="Manage drawings" onClick={props.onToggleObjects}>
+      <button
+        className={`tool tool-count ${objectsOpen ? 'selected' : ''}`}
+        data-tip={`Drawings list (${drawingCount})`}
+        aria-label="Manage drawings"
+        aria-pressed={objectsOpen}
+        onClick={props.onToggleObjects}
+      >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
           <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" strokeLinejoin="round" />
         </svg>
@@ -163,8 +172,9 @@ export default function Toolbar(props: Props) {
       </button>
       <button
         className="tool"
-        data-tip="Clear drawings"
-        aria-label="Remove drawings"
+        data-tip="Delete all drawings (undoable)"
+        aria-label="Delete all drawings"
+        disabled={drawingCount === 0}
         onClick={() => {
           props.onClear();
           props.onCloseMobile?.();

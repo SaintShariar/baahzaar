@@ -1,7 +1,9 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchCalendar, fetchCandles, fetchEventHistory } from '../api/market';
 import { CATEGORIES, eventInfo, parseFigure, relatedSymbols, surprise, type EventCategory, type EventInfo, type FredLink } from '../calendarInfo';
+import { useFlipList, useScrollPose } from '../motion';
 import type { CalendarEvent, CalendarFeed, Impact } from '../types';
+import FlipIcon from './FlipIcons';
 
 type Props = {
   onClose: () => void;
@@ -507,6 +509,9 @@ export default function EconomicCalendar({ onClose, onSelectSymbol }: Props) {
 
   const weekLabel = `${fmtDay(range.from, tz, { month: 'short', day: 'numeric' })} – ${fmtDay(range.to - 1, tz, { month: 'short', day: 'numeric', year: 'numeric' })}`;
 
+  useFlipList(scrollRef, [days]);
+  useScrollPose(scrollRef);
+
   let emptyMessage: React.ReactNode = null;
   if (!loading && !days.length) {
     if (total && filtersActive) {
@@ -690,6 +695,7 @@ export default function EconomicCalendar({ onClose, onSelectSymbol }: Props) {
               <tbody key={day.key} id={`cal-day-${day.key}`} className={isToday ? 'cal-today' : undefined}>
                 <tr className="cal-day">
                   <th colSpan={10}>
+                    <span className="pose-glyph" aria-hidden="true" />
                     <span className="cal-day-name">{fmtDay(day.ts, tz, { weekday: 'long' })}</span>
                     <span className="cal-day-date">{fmtDay(day.ts, tz, { month: 'short', day: 'numeric' })}</span>
                     {isToday && <span className="cal-today-tag">Today</span>}
@@ -721,7 +727,7 @@ export default function EconomicCalendar({ onClose, onSelectSymbol }: Props) {
                         </tr>
                       )}
                       <tr
-                        className={`cal-row impact-${e.impact} ${past ? 'past' : ''} ${isNext ? 'next' : ''} ${expanded ? 'expanded' : ''}`}
+                        className={`cal-row flip-item impact-${e.impact} ${past ? 'past' : ''} ${isNext ? 'next' : ''} ${expanded ? 'expanded' : ''}`}
                         onClick={() => toggleOpen(false)}
                       >
                         <td className="cal-date">
@@ -811,7 +817,12 @@ export default function EconomicCalendar({ onClose, onSelectSymbol }: Props) {
             <span className="spinner" /> Loading calendar…
           </div>
         )}
-        {emptyMessage && <div className="cal-empty">{emptyMessage}</div>}
+        {emptyMessage && (
+          <div className="cal-empty">
+            <FlipIcon name="calendar" size={36} className="empty-flip" />
+            {emptyMessage}
+          </div>
+        )}
       </div>
 
       <footer className="cal-footer">

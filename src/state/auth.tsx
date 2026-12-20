@@ -11,6 +11,7 @@ type AuthState = {
   ready: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  continueAsGuest: () => Promise<void>;
   logout: () => Promise<void>;
   openAuth: (mode?: AuthMode, reason?: string) => void;
 };
@@ -47,7 +48,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       ready,
       login: async (email, password) => signedIn(await account.login(email, password)),
-      register: async (name, email, password) => signedIn(await account.register(name, email, password)),
+      register: async (name, email, password) =>
+        signedIn(await (user?.isGuest ? account.upgrade(name, email, password) : account.register(name, email, password))),
+      continueAsGuest: async () => signedIn(await account.guest()),
       logout: async () => {
         await account.logout();
         signedIn(null);

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { displaySymbol, formatPercent, formatPrice } from '../format';
 import type { Portfolio, Ticker, User } from '../types';
 import { useAuth } from '../state/auth';
+import { useToast } from '../state/toast';
 
 type Props = {
   user: User | null;
@@ -24,7 +25,8 @@ const signed = (n: number) => `${n >= 0 ? '+' : ''}${money(n)}`;
 
 export default function BottomPanel(props: Props) {
   const { user, portfolio, tickers, open } = props;
-  const { openAuth } = useAuth();
+  const { openAuth, continueAsGuest } = useAuth();
+  const toast = useToast();
   const [tab, setTab] = useState<Tab>('positions');
 
   const positions = (portfolio?.positions ?? []).map((p) => {
@@ -100,9 +102,14 @@ export default function BottomPanel(props: Props) {
           {!user ? (
             <div className="bp-empty">
               <p>Sign in to paper trade with a $100,000 virtual balance. Your positions and P&L update live.</p>
-              <button className="btn primary" onClick={() => openAuth('register', 'Sign in to start paper trading.')}>
-                Start paper trading
-              </button>
+              <div className="bp-empty-actions">
+                <button className="btn primary" onClick={() => openAuth('register', 'Sign in to start paper trading.')}>
+                  Start paper trading
+                </button>
+                <button className="btn ghost" onClick={() => continueAsGuest().catch((e) => toast({ kind: 'error', title: (e as Error).message }))}>
+                  Try as guest
+                </button>
+              </div>
             </div>
           ) : !portfolio ? (
             <div className="bp-empty muted">Loading account…</div>

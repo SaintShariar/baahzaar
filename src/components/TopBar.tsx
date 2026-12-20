@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CHART_TYPES, INDICATORS, INTERVALS, type ChartType, type IndicatorKey, type Interval } from '../types';
+import { CHART_TYPES, INDICATORS, INTERVALS, type ChartLayout, type ChartType, type FlipMotion, type IndicatorKey, type Interval } from '../types';
 import type { Mode } from '../api/market';
 import { displaySymbol, symbolColor, symbolInitial } from '../format';
 import { useConnection } from '../hooks';
 import { useAuth } from '../state/auth';
+import { THEMES, type Theme } from '../theme';
 import Brand from './Brand';
 import { CalendarIcon } from './EconomicCalendar';
-
-type FxMode = 'arcade' | 'clean';
+import { CameraIcon, ChartTypeIcon, CompareIcon, FocusIcon, FullscreenIcon, HelpIcon, LayoutIcon, ReplayIcon } from './Icons';
 
 type Props = {
   symbol: string;
@@ -15,7 +15,15 @@ type Props = {
   chartType: ChartType;
   indicators: Record<IndicatorKey, boolean>;
   mode: Mode;
-  fx: FxMode;
+  theme: Theme;
+  flipMotion: FlipMotion;
+  reducedMotion: boolean;
+  layout: ChartLayout;
+  syncCrosshair: boolean;
+  compareCount: number;
+  zen: boolean;
+  fullscreen: boolean;
+  replay: boolean;
   toolsOpen: boolean;
   calendarOpen: boolean;
   onToggleCalendar: () => void;
@@ -23,10 +31,33 @@ type Props = {
   onInterval: (i: Interval) => void;
   onChartType: (t: ChartType) => void;
   onToggleIndicator: (k: IndicatorKey) => void;
-  onToggleFx: () => void;
+  onSetTheme: (theme: Theme) => void;
+  onOpenTour: () => void;
+  onFlipMotion: (m: FlipMotion) => void;
+  onLayout: (l: ChartLayout) => void;
+  onToggleSync: () => void;
+  onCompare: () => void;
+  onReplay: () => void;
+  onScreenshot: () => void;
+  onToggleZen: () => void;
+  onToggleFullscreen: () => void;
+  onShowHelp: () => void;
   onToggleTools: () => void;
   onResetAccount: () => void;
 };
+
+const FLIP_LEVELS: { value: FlipMotion; label: string; hint: string }[] = [
+  { value: 'off', label: 'Off', hint: 'No stepped motion' },
+  { value: 'subtle', label: 'Subtle', hint: 'Light two-pose flips on lists and prices' },
+  { value: 'full', label: 'Full', hint: 'Flipbook: rows, headers, icons and digits snap between two poses as you scroll' },
+];
+
+const TourIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+    <path d="M4 3.5h8.5L16 7v9.5H4z" strokeLinejoin="round" />
+    <path d="M12.5 3.5V7H16M7 10.5h6M7 13.5h4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
 function useClickOutside(onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -98,12 +129,14 @@ const initials = (name: string) =>
     .toUpperCase();
 
 export default function TopBar(props: Props) {
-  const { symbol, interval, chartType, indicators, mode, fx, toolsOpen } = props;
+  const { symbol, interval, chartType, indicators, mode, theme, toolsOpen } = props;
+  const themeInfo = THEMES.find((t) => t.value === theme) ?? THEMES[0];
   const { user, openAuth, logout } = useAuth();
   const connection = useConnection();
   const activeCount = INDICATORS.filter((i) => indicators[i.key]).length;
   const economic = symbol.startsWith('FRED:');
   const shortChartLabel = CHART_TYPES.find((c) => c.value === chartType)?.label ?? 'Candles';
+  const { layout, flipMotion } = props;
 
   return (
     <header className="topbar">
@@ -137,15 +170,75 @@ export default function TopBar(props: Props) {
             <span className="tb-calendar-label">Calendar</span>
           </button>
 
-          <button
-            className={`tb-btn fx-toggle ${fx === 'arcade' ? 'on' : ''}`}
-            onClick={props.onToggleFx}
-            title={fx === 'arcade' ? 'Arcade chart FX on (click for clean mode)' : 'Clean chart mode (click for Arcade FX)'}
-            aria-pressed={fx === 'arcade'}
-          >
-            <span className="fx-spark" aria-hidden="true" />
-            <span>{fx === 'arcade' ? 'HUD' : 'Flat'}</span>
+          <button className="tb-btn tb-tour" onClick={props.onOpenTour} aria-label="Tour" title="Take the tour">
+            <TourIcon />
+            <span className="tb-tour-label">Tour</span>
           </button>
+
+          <Dropdown
+            align="right"
+            buttonClass={`tb-btn fx-toggle ${theme !== 'clean' ? 'on' : ''}`}
+            ariaLabel="Effects"
+            label={
+              <>
+                <span className="fx-spark" aria-hidden="true" />
+                <span className="fx-label">{themeInfo.label}</span>
+              </>
+            }
+          >
+            {(close) => (
+              <>
+                <div className="menu-label">Theme</div>
+                <div className="menu-segment theme-segment" role="radiogroup" aria-label="Theme">
+                  {THEMES.map((t) => (
+                    <button
+                      key={t.value}
+                      role="radio"
+                      title={t.hint}
+                      aria-checked={theme === t.value}
+                      className={theme === t.value ? 'on' : ''}
+                      onClick={() => props.onSetTheme(t.value)}
+                    >
+                      <span className={`theme-swatch sw-${t.value}`} aria-hidden="true" />
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="menu-note">{themeInfo.hint}</p>
+                <div className="menu-label">Flip motion</div>
+                <div className="menu-segment" role="radiogroup" aria-label="Flip motion">
+                  {FLIP_LEVELS.map((l) => (
+                    <button
+                      key={l.value}
+                      role="radio"
+                      title={l.hint}
+                      aria-checked={flipMotion === l.value}
+                      className={flipMotion === l.value ? 'on' : ''}
+                      onClick={() => props.onFlipMotion(l.value)}
+                    >
+                      {l.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="menu-note">
+                  {props.reducedMotion
+                    ? 'Your system asks for reduced motion, so flips stay off.'
+                    : FLIP_LEVELS.find((l) => l.value === flipMotion)?.hint}
+                </p>
+                <div className="menu-sep" />
+                <button
+                  className="menu-item with-icon"
+                  onClick={() => {
+                    close();
+                    props.onOpenTour();
+                  }}
+                >
+                  <TourIcon />
+                  Take the tour
+                </button>
+              </>
+            )}
+          </Dropdown>
 
           <div
             className={`mode ${connection === 'open' ? mode : 'offline'}`}
@@ -179,11 +272,25 @@ export default function TopBar(props: Props) {
                       {initials(user.name)}
                     </span>
                     <div>
-                      <div className="strong">{user.name}</div>
-                      <div className="muted small">{user.email}</div>
+                      <div className="strong">
+                        {user.name}
+                        {user.isGuest && <span className="guest-badge">Guest</span>}
+                      </div>
+                      <div className="muted small">{user.isGuest ? 'Not saved to an account yet' : user.email}</div>
                     </div>
                   </div>
                   <div className="menu-sep" />
+                  {user.isGuest && (
+                    <button
+                      className="menu-item strong"
+                      onClick={() => {
+                        close();
+                        openAuth('register');
+                      }}
+                    >
+                      Save account (keep your trades)
+                    </button>
+                  )}
                   <button
                     className="menu-item"
                     onClick={() => {
@@ -197,10 +304,11 @@ export default function TopBar(props: Props) {
                     className="menu-item"
                     onClick={() => {
                       close();
+                      if (user.isGuest && !window.confirm('Leave guest mode? Your guest trades will be lost unless you save an account first.')) return;
                       logout();
                     }}
                   >
-                    Sign out
+                    {user.isGuest ? 'Leave guest mode' : 'Sign out'}
                   </button>
                 </>
               )}
@@ -236,17 +344,26 @@ export default function TopBar(props: Props) {
 
         <div className="divider" />
 
-        <Dropdown label={<>{shortChartLabel} <span className="caret">▾</span></>}>
+        <Dropdown
+          ariaLabel={`Chart type: ${shortChartLabel}`}
+          label={
+            <>
+              <ChartTypeIcon type={chartType} />
+              <span className="ct-label">{shortChartLabel}</span> <span className="caret">▾</span>
+            </>
+          }
+        >
           {(close) =>
             CHART_TYPES.map((c) => (
               <button
                 key={c.value}
-                className={`menu-item ${chartType === c.value ? 'selected' : ''}`}
+                className={`menu-item with-icon ${chartType === c.value ? 'selected' : ''}`}
                 onClick={() => {
                   props.onChartType(c.value);
                   close();
                 }}
               >
+                <ChartTypeIcon type={c.value} />
                 {c.label}
               </button>
             ))
@@ -272,6 +389,65 @@ export default function TopBar(props: Props) {
             ))
           }
         </Dropdown>
+
+        <button
+          className={`tb-btn ${props.compareCount ? 'selected' : ''}`}
+          onClick={props.onCompare}
+          data-tip="Compare another symbol (percent scale)"
+          data-tip-side="bottom"
+          aria-label="Compare symbol"
+        >
+          <CompareIcon />
+          <span className="ind-label">Compare</span>
+          {props.compareCount ? <span className="badge">{props.compareCount}</span> : null}
+        </button>
+
+        <div className="divider" />
+
+        <div className="tb-chart-actions">
+          <Dropdown ariaLabel="Chart layout" buttonClass="tb-btn tb-icon" label={<LayoutIcon layout={layout} />}>
+            {(close) => (
+              <>
+                <div className="menu-label">Layout</div>
+                <div className="layout-picker">
+                  {(['1', '2', '4'] as ChartLayout[]).map((l) => (
+                    <button
+                      key={l}
+                      className={`layout-opt ${layout === l ? 'on' : ''}`}
+                      aria-pressed={layout === l}
+                      onClick={() => {
+                        props.onLayout(l);
+                        close();
+                      }}
+                    >
+                      <LayoutIcon layout={l} size={22} />
+                      <span>{l === '1' ? 'Single' : l === '2' ? 'Side by side' : 'Grid'}</span>
+                    </button>
+                  ))}
+                </div>
+                <label className="menu-item check">
+                  <input type="checkbox" checked={props.syncCrosshair} onChange={props.onToggleSync} />
+                  Sync crosshair across charts
+                </label>
+              </>
+            )}
+          </Dropdown>
+          <button className={`tb-btn tb-icon ${props.replay ? 'selected' : ''}`} aria-label="Bar replay" aria-pressed={props.replay} data-tip="Bar replay (Shift+R)" data-tip-side="bottom" onClick={props.onReplay}>
+            <ReplayIcon />
+          </button>
+          <button className="tb-btn tb-icon" aria-label="Save chart image" data-tip="Save chart as PNG (Shift+S)" data-tip-side="bottom" onClick={props.onScreenshot}>
+            <CameraIcon />
+          </button>
+          <button className={`tb-btn tb-icon ${props.zen ? 'selected' : ''}`} aria-label="Focus mode" aria-pressed={props.zen} data-tip="Focus mode (Shift+Z)" data-tip-side="bottom" onClick={props.onToggleZen}>
+            <FocusIcon />
+          </button>
+          <button className="tb-btn tb-icon" aria-label="Fullscreen chart" data-tip="Fullscreen (Shift+F)" data-tip-side="bottom" onClick={props.onToggleFullscreen}>
+            <FullscreenIcon exit={props.fullscreen} />
+          </button>
+          <button className="tb-btn tb-icon desktop-only" aria-label="Keyboard shortcuts" data-tip="Shortcuts (?)" data-tip-side="bottom" onClick={props.onShowHelp}>
+            <HelpIcon />
+          </button>
+        </div>
 
         <button
           className={`tb-btn mobile-tools-btn ${toolsOpen ? 'selected' : ''}`}

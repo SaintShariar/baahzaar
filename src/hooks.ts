@@ -7,9 +7,11 @@ import { useToast } from './state/toast';
 import {
   DEFAULT_INDICATOR_PARAMS,
   type Alert,
+  type ChartCell,
   type ChartLayout,
   type ChartType,
   type CustomScript,
+  type FlipMotion,
   type IndicatorKey,
   type IndicatorParams,
   type Interval,
@@ -31,6 +33,13 @@ export type Settings = {
   chartType: ChartType;
   scaleMode: ScaleMode;
   layout: ChartLayout;
+  /** Symbol/interval of each multi-chart cell; `symbol`/`interval` mirror the active cell. */
+  cells: ChartCell[];
+  activeCell: number;
+  syncCrosshair: boolean;
+  /** Chart fills the window with panels and toolbars collapsed. */
+  zen: boolean;
+  flipMotion: FlipMotion;
   magnet: boolean;
   compareSymbols: string[];
   indicators: Record<IndicatorKey, boolean>;
@@ -43,7 +52,9 @@ export type Settings = {
   bottomOpen: boolean;
 };
 
-const SETTINGS_VERSION = 3;
+const SETTINGS_VERSION = 4;
+/** Settings saved before this version used 'subtle' as the flip-motion default. */
+const FULL_FLIP_SINCE = 4;
 
 const DEFAULT_WATCHLIST = [
   'AAPL', 'NVDA', 'MSFT', 'TSLA', 'SPY',
@@ -73,6 +84,11 @@ const DEFAULT_SETTINGS: Settings = {
   chartType: 'candles',
   scaleMode: 'normal',
   layout: '1',
+  cells: [],
+  activeCell: 0,
+  syncCrosshair: true,
+  zen: false,
+  flipMotion: 'full',
   magnet: false,
   compareSymbols: [],
   indicators: {
@@ -105,6 +121,32 @@ const DEFAULT_SETTINGS: Settings = {
 
 const LOCAL_KEY = 'baahzaar.settings';
 
+export const LAYOUT_CELLS: Record<ChartLayout, number> = { '1': 1, '2': 2, '4': 4 };
+const INTERVAL_VALUES: Interval[] = ['1m', '5m', '15m', '1h', '4h', '1d', '1w'];
+const CHART_TYPE_VALUES: ChartType[] = ['candles', 'hollow', 'bars', 'heikin', 'line', 'area', 'baseline'];
+const CELL_DEFAULTS: ChartCell[] = [
+  { symbol: 'AAPL', interval: '1d' },
+  { symbol: 'BTCUSDT', interval: '1h' },
+  { symbol: 'EURUSD=X', interval: '1h' },
+  { symbol: '^GSPC', interval: '1d' },
+];
+
+function normalizeCells(raw: unknown, symbol: string, interval: Interval): ChartCell[] {
+  const list = Array.isArray(raw) ? raw : [];
+  return CELL_DEFAULTS.map((fallback, i) => {
+    const c = list[i] as Partial<ChartCell> | undefined;
+    if (c && typeof c.symbol === 'string' && c.interval && INTERVAL_VALUES.includes(c.interval)) return { symbol: c.symbol, interval: c.interval };
+    return i === 0 ? { symbol, interval } : fallback;
+  });
+}
+
+function mergeFlip(partial: Partial<Settings> | null | undefined): FlipMotion {
+  const saved = partial?.flipMotion;
+  if (saved === 'off') return 'off';
+  if (saved === 'subtle' && (partial?.version ?? 1) >= FULL_FLIP_SINCE) return 'subtle';
+  return 'full';
+}
+
 function merge(partial: Partial<Settings> | null | undefined): Settings {
   const watchlist = Array.isArray(partial?.watchlist) ? partial.watchlist : DEFAULT_SETTINGS.watchlist;
   const mergedWatchlist = (partial?.version ?? 1) < 2 ? [...new Set([...DEFAULT_WATCHLIST, ...watchlist])] : watchlist;
@@ -117,10 +159,23 @@ function merge(partial: Partial<Settings> | null | undefined): Settings {
           { id: 'tech', name: 'Tech', symbols: ['AAPL', 'NVDA', 'MSFT', 'AMZN', 'GOOGL', 'META', 'TSLA'] },
         ];
   const activeId = tabs.some((t) => t.id === partial?.activeWatchlistId) ? partial!.activeWatchlistId! : tabs[0].id;
+  const symbol = typeof partial?.symbol === 'string' ? partial.symbol : DEFAULT_SETTINGS.symbol;
+  const interval = partial?.interval && INTERVAL_VALUES.includes(partial.interval) ? partial.interval : DEFAULT_SETTINGS.interval;
+  const layout = partial?.layout && LAYOUT_CELLS[partial.layout] ? partial.layout : DEFAULT_SETTINGS.layout;
+  const activeCell = Number.isInteger(partial?.activeCell) ? Math.min(Math.max(partial!.activeCell!, 0), LAYOUT_CELLS[layout] - 1) : 0;
+  const cells = normalizeCells(partial?.cells, symbol, interval);
+  cells[activeCell] = { symbol, interval };
   return {
     ...DEFAULT_SETTINGS,
     ...partial,
     version: SETTINGS_VERSION,
+    symbol,
+    interval,
+    layout,
+    cells,
+    activeCell,
+    chartType: CHART_TYPE_VALUES.includes(partial?.chartType as ChartType) ? partial!.chartType! : DEFAULT_SETTINGS.chartType,
+    flipMotion: mergeFlip(partial),
     indicators: { ...DEFAULT_SETTINGS.indicators, ...partial?.indicators },
     indicatorParams: { ...DEFAULT_INDICATOR_PARAMS, ...partial?.indicatorParams },
     customScripts: Array.isArray(partial?.customScripts) ? partial.customScripts : DEFAULT_SCRIPTS,
@@ -135,7 +190,7 @@ function loadLocal(): Settings {
   try {
     return merge(JSON.parse(localStorage.getItem(LOCAL_KEY) ?? 'null'));
   } catch {
-    return DEFAULT_SETTINGS;
+    return merge(null);
   }
 }
 

@@ -17,9 +17,18 @@ declare global {
   }
 }
 
-type UserRow = { id: number; email: string; name: string; password_hash: string; created_at: number };
+type UserRow = { id: number; email: string; name: string; password_hash: string; created_at: number; is_guest: number };
 
-export const publicUser = (u: UserRow) => ({ id: u.id, email: u.email, name: u.name, createdAt: u.created_at });
+export const publicUser = (u: UserRow) => ({
+  id: u.id,
+  email: u.is_guest ? '' : u.email,
+  name: u.name,
+  createdAt: u.created_at,
+  isGuest: !!u.is_guest,
+});
+
+const GUEST_PASSWORD_HASH = 'guest';
+const GUEST_EMAIL_DOMAIN = 'guest.invalid';
 
 function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16);
@@ -123,11 +132,64 @@ authRouter.post('/register', rateLimit, (req, res) => {
 authRouter.post('/login', rateLimit, (req, res) => {
   const email = String(req.body?.email ?? '').trim().toLowerCase();
   const password = String(req.body?.password ?? '');
-  const user = get<UserRow>('SELECT * FROM users WHERE email = ?', email);
+  const user = get<UserRow>('SELECT * FROM users WHERE email = ? AND is_guest = 0', email);
   if (!user || !verifyPassword(password, user.password_hash)) throw new HttpError(401, 'Incorrect email or password');
   startSession(req, res, user.id);
   res.json({ user: publicUser(user) });
 });
+
+const guestAttempts = new Map<string, { count: number; reset: number }>();
+
+function guestRateLimit(req: Request, _res: Response, next: NextFunction) {
+  const key = req.ip ?? 'unknown';
+  const now = Date.now();
+  const entry = guestAttempts.get(key);
+  if (!entry || entry.reset < now) guestAttempts.set(key, { count: 1, reset: now + 60 * 60_000 });
+  else if (++entry.count > 10) throw new HttpError(429, 'Too many guest sessions from this network. Please try again later.');
+  next();
+}
+
+authRouter.post('/guest', guestRateLimit, (req, res) => {
+  const existing = req.userId ? get<UserRow>('SELECT * FROM users WHERE id = ?', req.userId) : undefined;
+  if (existing) return void res.json({ user: publicUser(existing) });
+
+  const user = tx(() => {
+    const { lastInsertRowid } = run(
+      'INSERT INTO users (email, name, password_hash, created_at, is_guest) VALUES (?, ?, ?, ?, 1)',
+      `${crypto.randomUUID()}@${GUEST_EMAIL_DOMAIN}`,
+      'Guest trader',
+      GUEST_PASSWORD_HASH,
+      Date.now(),
+    );
+    run('INSERT INTO accounts (user_id, cash) VALUES (?, ?)', lastInsertRowid, STARTING_CASH);
+    return get<UserRow>('SELECT * FROM users WHERE id = ?', lastInsertRowid)!;
+  });
+  startSession(req, res, user.id);
+  res.status(201).json({ user: publicUser(user) });
+});
+
+authRouter.post('/upgrade', rateLimit, requireAuth, (req, res) => {
+  const current = get<UserRow>('SELECT * FROM users WHERE id = ?', req.userId!);
+  if (!current?.is_guest) throw badRequest('This account is already registered');
+  const name = String(req.body?.name ?? '').trim();
+  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  const password = String(req.body?.password ?? '');
+  if (!name || name.length > 60) throw badRequest('Please enter your name');
+  if (!EMAIL_RE.test(email) || email.length > 200) throw badRequest('Please enter a valid email address');
+  if (password.length < 8) throw badRequest('Password must be at least 8 characters');
+  if (password.length > 200) throw badRequest('Password is too long');
+  if (get('SELECT 1 FROM users WHERE email = ?', email)) throw new HttpError(409, 'An account with this email already exists');
+
+  run('UPDATE users SET email = ?, name = ?, password_hash = ?, is_guest = 0 WHERE id = ?', email, name, hashPassword(password), current.id);
+  startSession(req, res, current.id);
+  res.json({ user: publicUser(get<UserRow>('SELECT * FROM users WHERE id = ?', current.id)!) });
+});
+
+/** Guest sessions expire with their cookie, so their data is unreachable after that. */
+export function purgeExpiredGuests() {
+  const cutoff = Date.now() - SESSION_DAYS * 86_400_000;
+  run('DELETE FROM users WHERE is_guest = 1 AND created_at < ?', cutoff);
+}
 
 authRouter.post('/logout', (_req, res) => {
   res.clearCookie(COOKIE, { path: '/' });

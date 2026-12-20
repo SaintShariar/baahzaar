@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as account from '../api/account';
 import { fetchCalendar, fetchNews, fetchScreener } from '../api/market';
 import { displaySymbol, formatPercent, formatValue, guessClass } from '../format';
 import { useSparklines, useTickers } from '../hooks';
 import { ASSET_CLASSES, type CalendarEvent, type NewsItem, type Ticker, type TradeIdea, type User } from '../types';
+import { useFlipList, useScrollPose } from '../motion';
 import MarketStatus from './MarketStatus';
 import Sparkline from './Sparkline';
 
@@ -33,6 +34,7 @@ export default function ResearchPanel({ user, symbol, onSelectSymbol, onOpenCale
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [ideas, setIdeas] = useState<TradeIdea[]>([]);
   const [err, setErr] = useState<string | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,6 +69,8 @@ export default function ResearchPanel({ user, symbol, onSelectSymbol, onOpenCale
   const symbols = useMemo(() => rows.map((t) => t.symbol), [rows]);
   const live = useTickers(symbols);
   const sparks = useSparklines(symbols);
+  useFlipList(bodyRef, [screener.length, news, ideas, events.length]);
+  useScrollPose(bodyRef);
   const upcoming = events.filter((e) => e.ts >= Date.now() - 3600_000 && (e.impact === 'high' || e.impact === 'medium')).slice(0, 6);
 
   return (
@@ -74,7 +78,7 @@ export default function ResearchPanel({ user, symbol, onSelectSymbol, onOpenCale
       <div className="panel-header">
         <span>Research</span>
       </div>
-      <div className="panel-body research-panel">
+      <div className="panel-body research-panel" ref={bodyRef}>
         {err && <p className="muted">{err}</p>}
         <section>
           <h3 className="panel-subhead">Market screener</h3>
@@ -83,7 +87,7 @@ export default function ResearchPanel({ user, symbol, onSelectSymbol, onOpenCale
               const t = live[row.symbol] ?? row;
               const chg = t.open ? ((t.last - t.open) / t.open) * 100 : 0;
               return (
-                <li key={t.symbol}>
+                <li key={t.symbol} className="flip-item">
                   <button type="button" className="linkish screener-sym" onClick={() => onSelectSymbol(t.symbol)} title={t.name}>
                     <MarketStatus ticker={t} compact />
                     <span className="screener-sym-text">{displaySymbol(t.symbol)}</span>
@@ -100,7 +104,7 @@ export default function ResearchPanel({ user, symbol, onSelectSymbol, onOpenCale
           <h3 className="panel-subhead">News · {displaySymbol(symbol)}</h3>
           <ul className="research-list news">
             {news.slice(0, 6).map((n, i) => (
-              <li key={`${n.link}-${i}`}>
+              <li key={`${n.link}-${i}`} className="flip-item">
                 <a href={n.link} target="_blank" rel="noreferrer">
                   {n.title}
                 </a>
@@ -120,7 +124,7 @@ export default function ResearchPanel({ user, symbol, onSelectSymbol, onOpenCale
           </h3>
           <ul className="research-list">
             {upcoming.map((e) => (
-              <li key={e.id}>
+              <li key={e.id} className="flip-item">
                 <span className={`cal-impact-dot ${e.impact}`} aria-label={`${e.impact} impact`} />
                 <span>
                   <b>{e.country}</b> {e.title}
@@ -136,7 +140,7 @@ export default function ResearchPanel({ user, symbol, onSelectSymbol, onOpenCale
           {!user && <p className="muted">Sign in to publish trade ideas.</p>}
           <ul className="research-list">
             {ideas.slice(0, 8).map((idea) => (
-              <li key={idea.id}>
+              <li key={idea.id} className="flip-item">
                 <button type="button" className="linkish" onClick={() => onSelectSymbol(idea.symbol)}>
                   {displaySymbol(idea.symbol)}
                 </button>

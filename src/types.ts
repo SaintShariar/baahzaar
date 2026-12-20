@@ -50,9 +50,12 @@ export const ASSET_CLASSES: { value: AssetClass; label: string }[] = [
 ];
 
 export type Interval = '1m' | '5m' | '15m' | '1h' | '4h' | '1d' | '1w';
-export type ChartType = 'candles' | 'bars' | 'heikin' | 'line' | 'area';
+export type ChartType = 'candles' | 'hollow' | 'bars' | 'heikin' | 'line' | 'area' | 'baseline';
 export type ScaleMode = 'normal' | 'log' | 'percent';
 export type ChartLayout = '1' | '2' | '4';
+export type FlipMotion = 'off' | 'subtle' | 'full';
+/** One cell of the multi-chart layout. */
+export type ChartCell = { symbol: string; interval: Interval };
 export type IndicatorKey =
   | 'volume'
   | 'sma'
@@ -128,22 +131,28 @@ export type Tool =
   | 'short'
   | 'alert';
 
-type ChartPoint = { time: number; price: number };
+export type ChartPoint = { time: number; price: number };
+
+export type DrawingStyle = { id?: string; color?: string; width?: number; hidden?: boolean; locked?: boolean };
 
 /** Drawing times are stored in UTC seconds so they survive timezone changes. */
-export type Drawing =
-  | { id?: string; kind: 'hline'; price: number; color?: string; label?: string }
-  | { id?: string; kind: 'trend'; a: ChartPoint; b: ChartPoint; color?: string }
-  | { id?: string; kind: 'fib'; a: ChartPoint; b: ChartPoint; color?: string }
-  | { id?: string; kind: 'rect'; a: ChartPoint; b: ChartPoint; color?: string }
-  | { id?: string; kind: 'channel'; a: ChartPoint; b: ChartPoint; offset: number; color?: string }
-  | { id?: string; kind: 'text'; a: ChartPoint; text: string; color?: string }
-  | { id?: string; kind: 'long'; a: ChartPoint; b: ChartPoint; stop: number; target: number }
-  | { id?: string; kind: 'short'; a: ChartPoint; b: ChartPoint; stop: number; target: number };
+export type Drawing = DrawingStyle &
+  (
+    | { kind: 'hline'; price: number; label?: string }
+    | { kind: 'trend'; a: ChartPoint; b: ChartPoint }
+    | { kind: 'fib'; a: ChartPoint; b: ChartPoint }
+    | { kind: 'rect'; a: ChartPoint; b: ChartPoint }
+    | { kind: 'channel'; a: ChartPoint; b: ChartPoint; offset: number }
+    | { kind: 'text'; a: ChartPoint; text: string }
+    | { kind: 'long'; a: ChartPoint; b: ChartPoint; stop: number; target: number }
+    | { kind: 'short'; a: ChartPoint; b: ChartPoint; stop: number; target: number }
+  );
+
+export type DrawingKind = Drawing['kind'];
 
 export type PriceMarker = { id: string; price: number; color: string; title: string; dashed?: boolean };
 
-export type User = { id: number; email: string; name: string; createdAt: number };
+export type User = { id: number; email: string; name: string; createdAt: number; isGuest: boolean };
 
 export type Alert = {
   id: number;
@@ -246,10 +255,12 @@ export const INTERVALS: { value: Interval; label: string }[] = [
 
 export const CHART_TYPES: { value: ChartType; label: string }[] = [
   { value: 'candles', label: 'Candles' },
+  { value: 'hollow', label: 'Hollow candles' },
   { value: 'bars', label: 'Bars' },
   { value: 'heikin', label: 'Heikin Ashi' },
   { value: 'line', label: 'Line' },
   { value: 'area', label: 'Area' },
+  { value: 'baseline', label: 'Baseline' },
 ];
 
 export const INDICATORS: { key: IndicatorKey; label: string; color: string; group: 'overlay' | 'oscillator' }[] = [

@@ -142,6 +142,11 @@ if (!orderCols.some((c) => c.name === 'stop_price')) {
   `);
 }
 
+const userCols = db.prepare('PRAGMA table_info(users)').all() as { name: string }[];
+if (!userCols.some((c) => c.name === 'is_guest')) {
+  db.exec('ALTER TABLE users ADD COLUMN is_guest INTEGER NOT NULL DEFAULT 0');
+}
+
 const statements = new Map<string, StatementSync>();
 
 function prepare(sql: string): StatementSync {

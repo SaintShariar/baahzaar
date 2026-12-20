@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { searchSymbols } from '../api/market';
 import { displaySymbol, symbolColor, symbolInitial } from '../format';
+import { useFlipList } from '../motion';
 import { ASSET_CLASSES, type AssetClass, type SearchResult } from '../types';
 
 type Props = {
   initialQuery: string;
+  title?: string;
   watchlist: string[];
   onSelect: (s: string) => void;
   onToggleWatch: (s: string) => void;
@@ -13,7 +15,7 @@ type Props = {
 
 const CLASS_LABEL = Object.fromEntries(ASSET_CLASSES.map((c) => [c.value, c.label])) as Record<AssetClass, string>;
 
-export default function SymbolSearch({ initialQuery, watchlist, onSelect, onToggleWatch, onClose }: Props) {
+export default function SymbolSearch({ initialQuery, title = 'Symbol Search', watchlist, onSelect, onToggleWatch, onClose }: Props) {
   const [query, setQuery] = useState(initialQuery);
   const [tab, setTab] = useState<AssetClass | 'all'>('all');
   const [results, setResults] = useState<SearchResult[] | null>(null);
@@ -39,13 +41,15 @@ export default function SymbolSearch({ initialQuery, watchlist, onSelect, onTogg
   }, [query, tab]);
 
   const list = results ?? [];
+  const listRef = useRef<HTMLDivElement>(null);
+  useFlipList(listRef, [results]);
 
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
       <div className="modal search-modal" onMouseDown={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <span>Symbol Search</span>
-          <button className="icon-btn" onClick={onClose}>
+          <span>{title}</span>
+          <button className="icon-btn" aria-label="Close" onClick={onClose}>
             ×
           </button>
         </div>
@@ -67,11 +71,11 @@ export default function SymbolSearch({ initialQuery, watchlist, onSelect, onTogg
             </button>
           ))}
         </div>
-        <div className="search-results">
+        <div className="search-results" ref={listRef}>
           {list.map((r) => {
             const watched = watchlist.includes(r.symbol);
             return (
-              <div key={r.symbol} className="search-row" onClick={() => onSelect(r.symbol)}>
+              <div key={r.symbol} className="search-row flip-item" onClick={() => onSelect(r.symbol)}>
                 <span className="coin small" style={{ background: symbolColor(r.symbol) }}>
                   {symbolInitial(r.symbol)}
                 </span>

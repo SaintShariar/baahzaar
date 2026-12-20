@@ -9,6 +9,11 @@ export const login = (email: string, password: string) =>
 export const register = (name: string, email: string, password: string) =>
   api<{ user: User }>('/api/auth/register', { method: 'POST', json: { name, email, password } }).then((r) => r.user);
 
+export const guest = () => api<{ user: User }>('/api/auth/guest', { method: 'POST' }).then((r) => r.user);
+
+export const upgrade = (name: string, email: string, password: string) =>
+  api<{ user: User }>('/api/auth/upgrade', { method: 'POST', json: { name, email, password } }).then((r) => r.user);
+
 export const logout = () => api<void>('/api/auth/logout', { method: 'POST' });
 
 export const getSettings = <T>() => api<{ settings: T | null }>('/api/me/settings').then((r) => r.settings);

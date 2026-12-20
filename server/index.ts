@@ -3,7 +3,7 @@ import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
 import { alertsRouter, startAlertEngine } from './alerts';
-import { attachUser, authRouter } from './auth';
+import { attachUser, authRouter, purgeExpiredGuests } from './auth';
 import { PORT, TRUST_PROXY } from './config';
 import { errorHandler } from './http';
 import { startFeed } from './market/feed';
@@ -42,6 +42,8 @@ app.use(errorHandler);
 const mode = await startFeed();
 startAlertEngine();
 startTradingEngine();
+purgeExpiredGuests();
+setInterval(purgeExpiredGuests, 6 * 60 * 60_000).unref();
 
 const server = http.createServer(app);
 attachRealtime(server);

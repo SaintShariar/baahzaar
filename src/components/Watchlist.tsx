@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ASSET_CLASSES, type Spark, type Ticker, type WatchlistTab } from '../types';
+import { useFlip, useFlipList, useScrollPose } from '../motion';
+import FlipIcon from './FlipIcons';
+import FlipNumber from './FlipNumber';
 import MarketStatus from './MarketStatus';
 import Sparkline from './Sparkline';
 import {
@@ -51,6 +54,10 @@ export default function Watchlist(props: Props) {
   const [addingList, setAddingList] = useState(false);
   const [newListName, setNewListName] = useState('');
   const prevPrices = useRef<Record<string, number>>({});
+  const listRef = useRef<HTMLDivElement>(null);
+  const flip = useFlip();
+  useFlipList(listRef, [activeTabId, symbols.length]);
+  useScrollPose(listRef);
   useEffect(() => {
     for (const s of symbols) if (tickers[s]) prevPrices.current[s] = tickers[s].last;
   });
@@ -73,7 +80,7 @@ export default function Watchlist(props: Props) {
     const flash = tk && prev !== undefined && tk.last !== prev ? (tk.last > prev ? 'flash-up' : 'flash-down') : '';
     const precision = tk ? unitPrecision(tk.unit, tk.last) : 2;
     return (
-      <div key={s} className={`wl-row ${s === active ? 'active' : ''}`} onClick={() => onSelect(s)} title={tk?.name}>
+      <div key={s} className={`wl-row flip-item ${s === active ? 'active' : ''}`} onClick={() => onSelect(s)} title={tk?.name}>
         <span className="wl-symbol">
           <span className="coin small" style={{ background: symbolColor(s) }}>
             {symbolInitial(s)}
@@ -90,9 +97,13 @@ export default function Watchlist(props: Props) {
           <Sparkline spark={sparks[s]} live={tk?.last} up={chg >= 0} title={`${displaySymbol(s)} intraday trend`} />
         </span>
         <span className="wl-price-cell">
-          <span key={tk?.last} className={`wl-price ${flash}`}>
-            {tk ? formatValue(tk.last, tk.unit) : <span className="skeleton" />}
-          </span>
+          {tk && flip !== 'off' ? (
+            <FlipNumber className="wl-price" value={formatValue(tk.last, tk.unit)} />
+          ) : (
+            <span key={tk?.last} className={`wl-price ${flash}`}>
+              {tk ? formatValue(tk.last, tk.unit) : <span className="skeleton" />}
+            </span>
+          )}
           <span className={`wl-chg ${cls}`}>{tk ? `${chg >= 0 ? '+' : ''}${formatPrice(chg, precision)}` : ''}</span>
         </span>
         <span className={`wl-pct ${cls}`}>{tk ? <span className={`wl-pct-pill ${cls}`}>{formatPercent(pct)}</span> : ''}</span>
@@ -178,10 +189,11 @@ export default function Watchlist(props: Props) {
         <span>Last</span>
         <span>Chg%</span>
       </div>
-      <div className="wl-list">
+      <div className="wl-list" ref={listRef}>
         {groups.map((g) => (
           <section key={g.value} className="wl-group">
             <div className="wl-group-title">
+              <span className="pose-glyph" aria-hidden="true" />
               <span className={`class-dot ${g.value}`} />
               {g.label}
               <span className="wl-group-count">{g.symbols.length}</span>
@@ -191,6 +203,7 @@ export default function Watchlist(props: Props) {
         ))}
         {!symbols.length && (
           <div className="empty">
+            <FlipIcon name="markets" size={34} className="empty-flip" />
             <p>This watchlist is empty.</p>
             <button className="btn ghost" onClick={onAdd}>
               Add a symbol
@@ -199,7 +212,7 @@ export default function Watchlist(props: Props) {
         )}
       </div>
 
-      <div className="details">
+      <div className="details ink-card">
         <div className="details-head">
           <span className="coin" style={{ background: symbolColor(active) }}>
             {symbolInitial(active)}
@@ -217,7 +230,7 @@ export default function Watchlist(props: Props) {
         {current ? (
           <>
             <div className="details-price">
-              <span className="big">{formatValue(current.last, current.unit)}</span>
+              <FlipNumber className="big" value={formatValue(current.last, current.unit)} />
               {!current.unit && current.kind !== 'economic' && <span className="muted">{quoteCurrency(current)}</span>}
               <span className={`pill ${change >= 0 ? 'up' : 'down'}`}>
                 {change >= 0 ? '+' : ''}
