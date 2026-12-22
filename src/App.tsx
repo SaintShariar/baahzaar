@@ -9,6 +9,7 @@ import { chartPalette, type ChartHandle, type ChartStatus } from './components/C
 import ChartFloatBar from './components/ChartFloatBar';
 import ChartStage from './components/ChartStage';
 import ConfirmDialog from './components/ConfirmDialog';
+import DownloadsDialog from './components/DownloadsDialog';
 import EconomicCalendar from './components/EconomicCalendar';
 import { FullscreenIcon } from './components/Icons';
 import OrderTicket from './components/OrderTicket';
@@ -52,9 +53,10 @@ function markTourSeen() {
   }
 }
 
-type Overlay = 'tour' | 'calendar' | null;
+type Overlay = 'tour' | 'calendar' | 'downloads' | null;
 
-const overlayFromHash = (): Overlay => (location.hash === '#tour' ? 'tour' : location.hash === '#calendar' ? 'calendar' : null);
+const overlayFromHash = (): Overlay =>
+  location.hash === '#tour' ? 'tour' : location.hash === '#calendar' ? 'calendar' : location.hash === '#downloads' ? 'downloads' : null;
 
 type SearchState = { query: string; purpose: 'symbol' | 'compare' };
 
@@ -75,7 +77,8 @@ function Terminal({ mode }: { mode: Mode }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const [statuses, setStatuses] = useState<ChartStatus[]>([]);
   const [calendarOpen, setCalendarOpen] = useState(() => overlayFromHash() === 'calendar');
-  const [tourOpen, setTourOpen] = useState(() => overlayFromHash() === 'tour' || (!user && !tourSeen()));
+  const [downloadsOpen, setDownloadsOpen] = useState(() => overlayFromHash() === 'downloads');
+  const [tourOpen, setTourOpen] = useState(() => overlayFromHash() === 'tour' || (!user && !tourSeen() && overlayFromHash() !== 'downloads'));
   const { portfolio, setPortfolio } = usePortfolio(user);
   const handles = useRef<(ChartHandle | null)[]>([]);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -91,17 +94,20 @@ function Terminal({ mode }: { mode: Mode }) {
     const onHash = () => {
       const overlay = overlayFromHash();
       setTourOpen(overlay === 'tour');
-      if (overlay !== 'tour') setCalendarOpen(overlay === 'calendar');
+      setDownloadsOpen(overlay === 'downloads');
+      if (overlay !== 'tour' && overlay !== 'downloads') setCalendarOpen(overlay === 'calendar');
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   useEffect(() => {
-    const hash = tourOpen ? '#tour' : calendarOpen ? '#calendar' : '';
+    const hash = tourOpen ? '#tour' : downloadsOpen ? '#downloads' : calendarOpen ? '#calendar' : '';
     const url = `${location.pathname}${location.search}${hash}`;
     if (url !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(null, '', url);
-  }, [calendarOpen, tourOpen]);
+  }, [calendarOpen, tourOpen, downloadsOpen]);
+
+  const closeDownloads = useCallback(() => setDownloadsOpen(false), []);
 
   const closeTour = useCallback(() => {
     markTourSeen();
@@ -240,14 +246,14 @@ function Terminal({ mode }: { mode: Mode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeCell, symbol, interval, toast]);
 
-  const keyState = { search, helpOpen, tourOpen, tool, objectsOpen, zen, fs, activeCell, layout, screenshot, toggleZen, changeLayout };
+  const keyState = { search, helpOpen, tourOpen, downloadsOpen, tool, objectsOpen, zen, fs, activeCell, layout, screenshot, toggleZen, changeLayout };
   const keyRef = useRef(keyState);
   keyRef.current = keyState;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const k = keyRef.current;
-      if (k.search !== null || k.helpOpen || k.tourOpen) return;
+      if (k.search !== null || k.helpOpen || k.tourOpen || k.downloadsOpen) return;
       const target = e.target instanceof Element ? e.target : document.body;
       const typing = !!target.closest('input, textarea, select, [contenteditable="true"]');
       const handle = handles.current[k.activeCell];
@@ -413,6 +419,7 @@ function Terminal({ mode }: { mode: Mode }) {
           onToggleIndicator={(k) => update('indicators', (prev) => ({ ...prev, [k]: !prev[k] }))}
           onSetTheme={setTheme}
           onOpenTour={() => setTourOpen(true)}
+          onOpenDownloads={() => setDownloadsOpen(true)}
           onFlipMotion={(m) => update('flipMotion', m)}
           onLayout={changeLayout}
           onToggleSync={() => update('syncCrosshair', (v) => !v)}
@@ -645,6 +652,7 @@ function Terminal({ mode }: { mode: Mode }) {
             />,
           )}
         {helpOpen && inStage(<ShortcutsDialog onClose={() => setHelpOpen(false)} />)}
+        {downloadsOpen && <DownloadsDialog onClose={closeDownloads} />}
         {tourOpen && (
           <Tour
             signedIn={!!user}

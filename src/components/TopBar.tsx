@@ -6,6 +6,7 @@ import { useConnection } from '../hooks';
 import { useAuth } from '../state/auth';
 import { THEMES, type Theme } from '../theme';
 import Brand from './Brand';
+import { DownloadIcon } from './DownloadsDialog';
 import { CalendarIcon } from './EconomicCalendar';
 import { CameraIcon, ChartTypeIcon, CompareIcon, FocusIcon, FullscreenIcon, HelpIcon, LayoutIcon, ReplayIcon } from './Icons';
 
@@ -33,6 +34,7 @@ type Props = {
   onToggleIndicator: (k: IndicatorKey) => void;
   onSetTheme: (theme: Theme) => void;
   onOpenTour: () => void;
+  onOpenDownloads: () => void;
   onFlipMotion: (m: FlipMotion) => void;
   onLayout: (l: ChartLayout) => void;
   onToggleSync: () => void;
@@ -173,6 +175,11 @@ export default function TopBar(props: Props) {
           <button className="tb-btn tb-tour" onClick={props.onOpenTour} aria-label="Tour" title="Take the tour">
             <TourIcon />
             <span className="tb-tour-label">Tour</span>
+          </button>
+
+          <button className="tb-btn tb-downloads" onClick={props.onOpenDownloads} aria-label="Download the desktop app" title="Download Baazaar Connect for desktop">
+            <DownloadIcon size={17} />
+            <span className="tb-downloads-label">Download</span>
           </button>
 
           <Dropdown
