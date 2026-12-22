@@ -1,0 +1,861 @@
+/* ---------------------------------------------------------------------------
+   Tour: a long scrolling showcase. Each illustration is a two-frame flipbook:
+   the tour root toggles data-pose="a" | "b" every few pixels of scroll and the
+   SVG swaps between its two drawn poses with no in-betweens. Without data-pose
+   (motion off or reduced) only pose A shows.
+   --------------------------------------------------------------------------- */
+.tb-tour-label,
+.fx-toggle .fx-label {
+  display: none;
+}
+
+@media (min-width: 1680px) {
+  .tb-tour-label,
+  .fx-toggle .fx-label {
+    display: inline;
+  }
+}
+
+@media (max-width: 640px) {
+  .tb-tour {
+    display: none;
+  }
+}
+
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  color: var(--text);
+  background:
+    radial-gradient(900px 520px at 85% 0%, rgb(var(--accent-rgb) / 0.16), transparent 70%),
+    radial-gradient(700px 520px at 0% 70%, rgb(var(--cyan-rgb) / 0.08), transparent 70%),
+    var(--bg);
+}
+
+:root[data-y2k] .tour {
+  background:
+    radial-gradient(900px 520px at 85% 0%, rgb(var(--accent-rgb) / 0.18), transparent 70%),
+    radial-gradient(700px 520px at 0% 70%, rgb(var(--cyan-rgb) / 0.09), transparent 70%),
+    var(--texture) 0 0 / 22px 22px,
+    var(--bg);
+}
+
+.tour-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  background: var(--panel-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+:root[data-y2k] .tour-top {
+  background: var(--chassis-grain), var(--chassis);
+  box-shadow: inset 0 1px 0 var(--specular), inset 0 -1px 0 var(--bevel-lo);
+}
+
+.tour-wordmark {
+  font-size: 18px;
+}
+
+.tour-top-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tour-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  overflow: hidden;
+}
+
+.tour-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.tour-section {
+  position: relative;
+  min-height: calc(100vh - 56px);
+  min-height: calc(100svh - 56px);
+  display: grid;
+  align-items: center;
+  padding: 56px clamp(20px, 6vw, 104px);
+}
+
+.tour-feature {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 5vw, 88px);
+  border-top: 1px solid var(--border);
+}
+
+.tour-feature:nth-of-type(odd) {
+  background: linear-gradient(180deg, rgb(var(--tint-rgb) / 0.045), transparent 60%);
+}
+
+.tour-feature.flip-side .tour-copy {
+  order: 2;
+}
+
+.tour h1,
+.tour h2 {
+  margin: 0;
+  color: var(--text-strong);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.tour h1 {
+  font-size: clamp(34px, 5.4vw, 64px);
+  font-weight: 800;
+}
+
+:root[data-y2k] .tour h1 {
+  background: var(--wordmark);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+
+.tour h2 {
+  font-size: clamp(28px, 3.6vw, 46px);
+  font-weight: 800;
+}
+
+.tour p {
+  max-width: 52ch;
+  font-size: clamp(14.5px, 1.25vw, 17px);
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.tour-hero {
+  justify-items: center;
+  text-align: center;
+}
+
+.tour-hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.tour-hero .tour-logo {
+  width: min(360px, 78vw);
+}
+
+.tour-lede {
+  margin: 0 auto;
+}
+
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tour-feature .tour-actions,
+.tour-end .tour-actions {
+  justify-content: flex-start;
+}
+
+.tour-end {
+  justify-items: center;
+  text-align: center;
+  align-content: center;
+  gap: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.tour-end .tour-actions {
+  justify-content: center;
+}
+
+.tour-scroll-cue {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cue-arrow {
+  width: 12px;
+  height: 12px;
+  border-right: 2.5px solid var(--accent);
+  border-bottom: 2.5px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+.cue-b {
+  margin-top: -24px;
+  transform: rotate(45deg) translate(4px, 4px);
+  opacity: 0;
+}
+
+.tour:not([data-level='off']) .cue-a {
+  animation: frame-a 0.8s steps(1, end) infinite;
+}
+
+.tour:not([data-level='off']) .cue-b {
+  animation: frame-b 0.8s steps(1, end) infinite;
+}
+
+.tour-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.tour-num {
+  font-family: var(--font-lcd);
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+  text-shadow: var(--lcd-glow, none);
+}
+
+.tour-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.tour-points li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+
+.tour-points li::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, var(--accent) 60%);
+  box-shadow: 0 0 8px rgb(var(--accent-rgb) / 0.6);
+}
+
+.tour-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.tour-stat b {
+  font-family: var(--font-lcd);
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--cyan);
+  text-shadow: var(--lcd-glow, none);
+}
+
+.tour-stat span {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Flip card: a page with stacked edges and a dog-ear ---------- */
+.flip-card {
+  margin: 0;
+  min-width: 0;
+}
+
+.flip-card-page {
+  position: relative;
+  padding: clamp(12px, 2vw, 22px);
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--panel), var(--bg-raised));
+  border: 1px solid var(--border-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    7px 7px 0 -1px var(--bg-raised),
+    7px 7px 0 0 var(--border-strong),
+    14px 14px 0 -1px var(--bg-raised),
+    14px 14px 0 0 var(--border),
+    0 30px 60px rgb(var(--shade-rgb) / 0.4);
+  transform-origin: 0 50%;
+}
+
+.flip-corner {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px 0 21px 0;
+  background: linear-gradient(315deg, transparent 50%, color-mix(in srgb, var(--panel) 70%, var(--accent)) 50%);
+  box-shadow: -3px -3px 8px rgb(var(--shade-rgb) / 0.22);
+  transform-origin: 100% 100%;
+}
+
+.tour-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.tour-art .pose-b {
+  opacity: 0;
+}
+
+.tour[data-pose='b'] .tour-art .pose-a {
+  opacity: 0;
+}
+
+.tour[data-pose='b'] .tour-art .pose-b {
+  opacity: 1;
+}
+
+/* The page itself is redrawn slightly turned on frame B. */
+.tour[data-pose='b'] .flip-card-page {
+  transform: perspective(1400px) rotateY(-5deg) translateX(-4px);
+}
+
+.tour[data-pose='b'] .flip-corner {
+  transform: scale(1.4);
+}
+
+.flip-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tour[data-scrolling] .flip-caption {
+  color: var(--accent);
+}
+
+.flip-hint {
+  position: relative;
+  width: 14px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.fh-page {
+  position: absolute;
+  inset: 0;
+  border: 1.6px solid currentColor;
+  border-radius: 2px 5px 2px 2px;
+}
+
+.fh-b {
+  opacity: 0;
+  transform: perspective(30px) rotateY(60deg);
+  transform-origin: 0 50%;
+}
+
+.tour:not([data-level='off']) .fh-a {
+  animation: frame-a 0.9s steps(1, end) infinite;
+}
+
+.tour:not([data-level='off']) .fh-b {
+  animation: frame-b 0.9s steps(1, end) infinite;
+}
+
+.frame-count {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  font-family: var(--font-lcd);
+  color: var(--cyan);
+  letter-spacing: 0.04em;
+}
+
+.frame-count b {
+  grid-row: 1;
+  grid-column: 1;
+  font-weight: 400;
+}
+
+.frame-count > span {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.fc-b {
+  opacity: 0;
+}
+
+.tour[data-pose='b'] .fc-a {
+  opacity: 0;
+}
+
+.tour[data-pose='b'] .fc-b {
+  opacity: 1;
+}
+
+/* ---------- Two-frame stepped entrances for headings and numbers ---------- */
+@keyframes tour-flip-in {
+  0%,
+  50% {
+    transform: perspective(700px) rotateX(-55deg) translateY(16px);
+    opacity: 0.35;
+  }
+  25%,
+  75% {
+    transform: perspective(700px) rotateX(24deg) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes tour-flip-in-subtle {
+  0% {
+    transform: perspective(700px) rotateX(-30deg) translateY(8px);
+    opacity: 0.5;
+  }
+  50% {
+    transform: perspective(700px) rotateX(12deg) translateY(-3px);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.tour-flip-in {
+  transform-origin: 0 100%;
+}
+
+.tour-hero .tour-flip-in,
+.tour-end .tour-flip-in {
+  transform-origin: 50% 100%;
+}
+
+.tour:not([data-level='off']) .tour-section:not(.is-in) .tour-flip-in {
+  opacity: 0;
+}
+
+.tour[data-level='full'] .is-in .tour-flip-in {
+  animation: tour-flip-in 560ms steps(1, end) both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+.tour[data-level='subtle'] .is-in .tour-flip-in {
+  animation: tour-flip-in-subtle 300ms steps(1, end) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* ---------- Illustration paint (all colors follow the active theme) ---------- */
+.ta-panel {
+  fill: var(--panel);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.ta-grid {
+  stroke: rgb(var(--tint-rgb) / 0.22);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+}
+
+.ta-up {
+  fill: var(--up);
+}
+
+.ta-down {
+  fill: var(--down);
+}
+
+.ta-up-s {
+  stroke: var(--up);
+}
+
+.ta-down-s {
+  stroke: var(--down);
+}
+
+.ta-up-soft {
+  fill: rgb(var(--up-rgb) / 0.35);
+}
+
+.ta-down-soft {
+  fill: rgb(var(--down-rgb) / 0.35);
+}
+
+.ta-cyan {
+  fill: var(--cyan);
+}
+
+.ta-cyan-s {
+  stroke: var(--cyan);
+}
+
+.ta-lcd {
+  fill: rgb(var(--surface-rgb) / 0.92);
+  stroke: rgb(var(--cyan-rgb) / 0.55);
+  stroke-width: 1.2;
+}
+
+.ta-lcd-text,
+.ta-tape-text,
+.ta-day {
+  font-family: var(--font-lcd);
+  fill: var(--cyan);
+}
+
+.ta-lcd-text {
+  font-size: 15px;
+  letter-spacing: 0.05em;
+}
+
+.ta-small {
+  font-size: 11px;
+}
+
+.ta-orbit {
+  fill: none;
+  stroke: rgb(var(--accent-rgb) / 0.5);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+}
+
+.ta-glass {
+  fill: rgb(var(--cyan-rgb) / 0.08);
+}
+
+.ta-rim {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 2.5;
+}
+
+.ta-land {
+  fill: rgb(var(--accent-rgb) / 0.45);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+
+.ta-line {
+  fill: none;
+  stroke: rgb(var(--cyan-rgb) / 0.5);
+  stroke-width: 1.3;
+}
+
+.ta-chip {
+  fill: var(--panel);
+  stroke-width: 2;
+}
+
+.tc-crypto {
+  stroke: var(--c-crypto);
+}
+
+.tc-forex {
+  stroke: var(--c-forex);
+}
+
+.tc-commodities {
+  stroke: var(--c-commodities);
+}
+
+.tc-stocks {
+  stroke: var(--c-stocks);
+}
+
+.ta-chip-text,
+.ta-ticket-text,
+.ta-btn-text,
+.ta-band-text,
+.ta-guest-text,
+.ta-coin-text {
+  font-family: 'Inter Variable', Inter, 'Segoe UI', sans-serif;
+  font-weight: 800;
+}
+
+.ta-chip-text {
+  fill: var(--text-strong);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.ta-sheet-back {
+  fill: var(--bg-raised);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.ta-band {
+  fill: var(--accent);
+}
+
+.ta-band-text {
+  fill: var(--on-accent);
+  font-size: 14px;
+  letter-spacing: 0.24em;
+}
+
+.ta-ring {
+  fill: var(--muted);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.ta-led {
+  fill: var(--led);
+}
+
+.ta-muted {
+  fill: var(--muted);
+}
+
+.ta-bar {
+  fill: rgb(var(--tint-rgb) / 0.28);
+}
+
+.ta-day {
+  fill: var(--text-strong);
+  font-size: 66px;
+}
+
+.ta-day-ghost {
+  fill: var(--muted);
+  opacity: 0.6;
+}
+
+.ta-page {
+  fill: var(--panel);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.ta-curl {
+  fill: rgb(var(--accent-rgb) / 0.32);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.ta-screen {
+  fill: var(--bg);
+}
+
+.ta-notch {
+  fill: var(--border-strong);
+}
+
+.ta-guest {
+  fill: color-mix(in srgb, var(--led) 22%, transparent);
+  stroke: var(--led);
+  stroke-width: 1;
+}
+
+.ta-guest-text {
+  fill: var(--led);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+}
+
+.ta-btn-up {
+  fill: var(--up);
+}
+
+.ta-btn-down {
+  fill: var(--down);
+}
+
+.ta-btn-off {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.ta-btn-text {
+  fill: var(--muted);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+}
+
+.ta-btn-text.on {
+  fill: var(--bg);
+}
+
+.ta-ticket {
+  fill: var(--panel);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.ta-ticket.filled {
+  stroke: var(--up);
+}
+
+.ta-ticket-text {
+  fill: var(--text-strong);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.ta-coin {
+  fill: var(--led);
+  stroke: color-mix(in srgb, var(--led) 55%, #fff);
+  stroke-width: 2;
+}
+
+.ta-coin-text {
+  fill: #2a1200;
+  font-size: 15px;
+}
+
+.ts-chrome-lo {
+  stop-color: var(--accent-strong);
+}
+
+.ts-chrome-hi {
+  stop-color: var(--accent-hi);
+}
+
+.ta-bell {
+  fill: url(#tour-bell-chrome);
+  stroke: var(--accent-hi);
+  stroke-width: 1.5;
+}
+
+.ta-bell-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.65);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.ta-bell-rim {
+  fill: var(--accent-strong);
+  stroke: var(--accent-hi);
+  stroke-width: 1;
+}
+
+.ta-wave {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ta-alert-line {
+  stroke: var(--led);
+  stroke-width: 1.6;
+  stroke-dasharray: 6 5;
+}
+
+.ta-hit {
+  fill: var(--led);
+  stroke: color-mix(in srgb, var(--led) 50%, #fff);
+  stroke-width: 2;
+}
+
+.ta-stand {
+  fill: var(--border-strong);
+}
+
+.ta-tape {
+  fill: rgb(var(--surface-rgb) / 0.92);
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+
+.ta-tape-text {
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+  white-space: pre;
+}
+
+.ta-window {
+  fill: rgb(var(--accent-rgb) / 0.08);
+  stroke: rgb(var(--accent-rgb) / 0.5);
+  stroke-width: 1.3;
+}
+
+.ta-bracket {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 860px) {
+  .tour-feature {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 30px;
+    padding-top: 44px;
+    padding-bottom: 52px;
+  }
+
+  .tour-feature.flip-side .tour-copy {
+    order: 0;
+  }
+
+  .flip-card {
+    padding-right: 14px;
+  }
+
+  .tour-top .tour-top-tag {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour .tour-flip-in,
+  .tour .flip-card-page,
+  .tour .flip-corner {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
