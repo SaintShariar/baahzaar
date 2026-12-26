@@ -5,13 +5,16 @@ import { fetchMode, type Mode } from './api/market';
 import AlertsPanel from './components/AlertsPanel';
 import BottomPanel from './components/BottomPanel';
 import { BrandLogo } from './components/Brand';
+import Celebration from './components/Celebration';
 import { chartPalette, type ChartHandle, type ChartStatus } from './components/Chart';
 import ChartFloatBar from './components/ChartFloatBar';
 import ChartStage from './components/ChartStage';
 import ConfirmDialog from './components/ConfirmDialog';
+import DetailsPanel from './components/DetailsPanel';
 import DownloadsDialog from './components/DownloadsDialog';
 import EconomicCalendar from './components/EconomicCalendar';
 import { FullscreenIcon } from './components/Icons';
+import IndicatorSettings from './components/IndicatorSettings';
 import OrderTicket from './components/OrderTicket';
 import LoansPanel from './components/LoansPanel';
 import ResearchPanel from './components/ResearchPanel';
@@ -29,7 +32,7 @@ import { FlipContext, useReducedMotion } from './motion';
 import { AuthProvider, useAuth } from './state/auth';
 import { ToastProvider, useToast } from './state/toast';
 import { applyTheme, loadTheme, saveTheme, type Theme } from './theme';
-import type { ChartLayout, Interval, OrderSide, OrderType, PriceMarker, Tool } from './types';
+import type { ChartLayout, IndicatorKey, Interval, OrderSide, OrderType, PriceMarker, Tool } from './types';
 
 const qtyFmt = (n: number) => String(Number(n.toFixed(8)));
 const NO_MARKERS: PriceMarker[] = [];
@@ -64,7 +67,7 @@ function Terminal({ mode }: { mode: Mode }) {
   const { user, openAuth } = useAuth();
   const toast = useToast();
   const [settings, update] = useSettings(user);
-  const { symbol, interval, chartType, indicators, watchlist, watchlistTabs, activeWatchlistId, magnet, panel, bottomOpen } = settings;
+  const { symbol, interval, chartType, indicators, indicatorHidden, indicatorParams, watchlist, watchlistTabs, activeWatchlistId, magnet, panel, bottomOpen } = settings;
   const { layout, cells, activeCell, syncCrosshair, zen, scaleMode, compareSymbols } = settings;
   const [tool, setTool] = useState<Tool>('cursor');
   const [search, setSearch] = useState<SearchState | null>(null);
@@ -75,6 +78,8 @@ function Terminal({ mode }: { mode: Mode }) {
   const [floatToolsOpen, setFloatToolsOpen] = useState(() => window.innerWidth > 767);
   const [objectsOpen, setObjectsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [editingInd, setEditingInd] = useState<IndicatorKey | null>(null);
+  const [celebrate, setCelebrate] = useState(0);
   const [statuses, setStatuses] = useState<ChartStatus[]>([]);
   const [calendarOpen, setCalendarOpen] = useState(() => overlayFromHash() === 'calendar');
   const [downloadsOpen, setDownloadsOpen] = useState(() => overlayFromHash() === 'downloads');
@@ -342,6 +347,7 @@ function Terminal({ mode }: { mode: Mode }) {
       setPortfolio(next);
       const verb = order.side === 'buy' ? 'Bought' : 'Sold';
       if (order.status === 'filled') {
+        setCelebrate((n) => n + 1);
         toast({ kind: 'success', title: `${verb} ${qtyFmt(order.qty)} ${order.symbol}`, body: `Filled at ${formatPrice(order.fillPrice ?? 0)}` });
       } else {
         toast({ kind: 'info', title: 'Limit order placed', body: `${order.side.toUpperCase()} ${qtyFmt(order.qty)} ${order.symbol} @ ${formatPrice(order.price ?? 0)}` });
@@ -392,9 +398,13 @@ function Terminal({ mode }: { mode: Mode }) {
     onClear: () => activeHandle()?.clearAll(),
   };
 
+  const activeTk = tickers[symbol];
+  const moodClass = activeTk && activeTk.open ? (activeTk.last >= activeTk.open ? 'mood-up' : 'mood-down') : 'mood-up';
+
   return (
     <FlipContext.Provider value={flipLevel}>
-      <div className={`app ${zen ? 'zen' : ''}`} data-fx={theme === 'clean' ? 'clean' : 'arcade'} data-theme={theme} data-flip={flipLevel}>
+      <div className={`app ${zen ? 'zen' : ''} ${moodClass}`} data-fx={theme === 'clean' ? 'clean' : 'arcade'} data-theme={theme} data-flip={flipLevel}>
+        <Celebration trigger={celebrate} />
         <TopBar
           symbol={symbol}
           interval={interval}
@@ -447,6 +457,8 @@ function Terminal({ mode }: { mode: Mode }) {
                 scaleMode={scaleMode}
                 compareSymbols={compareSymbols}
                 indicators={indicators}
+                indicatorHidden={indicatorHidden}
+                indicatorParams={indicatorParams}
                 magnet={magnet}
                 syncCrosshair={syncCrosshair}
                 tool={tool}
@@ -464,6 +476,9 @@ function Terminal({ mode }: { mode: Mode }) {
                 onCloseObjects={() => setObjectsOpen(false)}
                 onScaleMode={(m) => update('scaleMode', m)}
                 onRemoveCompare={(s) => update('compareSymbols', (list) => list.filter((x) => x !== s))}
+                onToggleIndicator={(k) => update('indicators', (prev) => ({ ...prev, [k]: !prev[k] }))}
+                onHideIndicator={(k) => update('indicatorHidden', (prev) => ({ ...prev, [k]: !prev[k] }))}
+                onEditIndicator={(k) => setEditingInd(k)}
               >
                 {!chartOnly && (
                   <button className="stage-fs-btn" onClick={fs.toggle} aria-label="Enter fullscreen">
@@ -567,6 +582,8 @@ function Terminal({ mode }: { mode: Mode }) {
                     }
                   }}
                 />
+              ) : panel === 'details' ? (
+                <DetailsPanel symbol={symbol} ticker={tickers[symbol]} spark={sparks[symbol]} />
               ) : panel === 'alerts' ? (
                 <AlertsPanel
                   user={user}
@@ -651,6 +668,14 @@ function Terminal({ mode }: { mode: Mode }) {
               }}
             />,
           )}
+        {editingInd && (
+          <IndicatorSettings
+            indicator={editingInd}
+            params={indicatorParams}
+            onApply={(next) => update('indicatorParams', next)}
+            onClose={() => setEditingInd(null)}
+          />
+        )}
         {helpOpen && inStage(<ShortcutsDialog onClose={() => setHelpOpen(false)} />)}
         {downloadsOpen && <DownloadsDialog onClose={closeDownloads} />}
         {tourOpen && (

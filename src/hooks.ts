@@ -24,7 +24,7 @@ import {
   type WatchlistTab,
 } from './types';
 
-export type Panel = 'watchlist' | 'alerts' | 'trade' | 'research' | 'loans';
+export type Panel = 'watchlist' | 'alerts' | 'details' | 'trade' | 'research' | 'loans';
 
 export type Settings = {
   version: number;
@@ -43,6 +43,7 @@ export type Settings = {
   magnet: boolean;
   compareSymbols: string[];
   indicators: Record<IndicatorKey, boolean>;
+  indicatorHidden: Record<IndicatorKey, boolean>;
   indicatorParams: IndicatorParams;
   customScripts: CustomScript[];
   watchlist: string[];
@@ -52,7 +53,7 @@ export type Settings = {
   bottomOpen: boolean;
 };
 
-const SETTINGS_VERSION = 4;
+const SETTINGS_VERSION = 5;
 /** Settings saved before this version used 'subtle' as the flip-motion default. */
 const FULL_FLIP_SINCE = 4;
 
@@ -106,6 +107,21 @@ const DEFAULT_SETTINGS: Settings = {
     stoch: false,
     atr: false,
   },
+  indicatorHidden: {
+    volume: false,
+    sma: false,
+    ema: false,
+    bb: false,
+    vwap: false,
+    ichimoku: false,
+    supertrend: false,
+    pivots: false,
+    vpvr: false,
+    rsi: false,
+    macd: false,
+    stoch: false,
+    atr: false,
+  },
   indicatorParams: DEFAULT_INDICATOR_PARAMS,
   customScripts: DEFAULT_SCRIPTS,
   watchlist: DEFAULT_WATCHLIST,
@@ -122,7 +138,7 @@ const DEFAULT_SETTINGS: Settings = {
 const LOCAL_KEY = 'baahzaar.settings';
 
 export const LAYOUT_CELLS: Record<ChartLayout, number> = { '1': 1, '2': 2, '4': 4 };
-const INTERVAL_VALUES: Interval[] = ['1m', '5m', '15m', '1h', '4h', '1d', '1w'];
+const INTERVAL_VALUES: Interval[] = ['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w', '1M'];
 const CHART_TYPE_VALUES: ChartType[] = ['candles', 'hollow', 'bars', 'heikin', 'line', 'area', 'baseline'];
 const CELL_DEFAULTS: ChartCell[] = [
   { symbol: 'AAPL', interval: '1d' },
@@ -177,6 +193,7 @@ function merge(partial: Partial<Settings> | null | undefined): Settings {
     chartType: CHART_TYPE_VALUES.includes(partial?.chartType as ChartType) ? partial!.chartType! : DEFAULT_SETTINGS.chartType,
     flipMotion: mergeFlip(partial),
     indicators: { ...DEFAULT_SETTINGS.indicators, ...partial?.indicators },
+    indicatorHidden: { ...DEFAULT_SETTINGS.indicatorHidden, ...partial?.indicatorHidden },
     indicatorParams: { ...DEFAULT_INDICATOR_PARAMS, ...partial?.indicatorParams },
     customScripts: Array.isArray(partial?.customScripts) ? partial.customScripts : DEFAULT_SCRIPTS,
     compareSymbols: Array.isArray(partial?.compareSymbols) ? partial.compareSymbols.slice(0, 3) : [],

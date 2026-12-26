@@ -14,7 +14,7 @@ export const badRequest = (message: string) => new HttpError(400, message);
 /** Binance (BTCUSDT), Yahoo (AAPL, BRK-B, ^GSPC, EURUSD=X, GC=F, 7203.T) or FRED (FRED:MORTGAGE30US). */
 export const SYMBOL_PATTERN = '(?:FRED:[A-Z0-9]{1,30}|[A-Z0-9^][A-Z0-9.=\\-]{0,19})';
 export const SYMBOL_RE = new RegExp(`^${SYMBOL_PATTERN}$`);
-export const INTERVALS = ['1m', '5m', '15m', '1h', '4h', '1d', '1w'] as const;
+export const INTERVALS = ['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w', '1M'] as const;
 export type Interval = (typeof INTERVALS)[number];
 
 export function parseSymbol(value: unknown): string {

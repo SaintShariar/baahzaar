@@ -9,7 +9,7 @@ type Props = {
   lastPrice: number | undefined;
   alerts: Alert[];
   draftPrice: number | null;
-  onCreate: (input: { symbol: string; price: number; note: string }) => Promise<boolean>;
+  onCreate: (input: { symbol: string; price: number; note: string; condition?: 'above' | 'below' }) => Promise<boolean>;
   onDelete: (id: number) => void;
   onClearTriggered: () => void;
   onSelectSymbol: (s: string) => void;
@@ -22,10 +22,14 @@ export default function AlertsPanel(props: Props) {
   const [price, setPrice] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [condition, setCondition] = useState<'above' | 'below'>('above');
 
   useEffect(() => {
-    if (draftPrice !== null) setPrice(formatPrice(draftPrice).replace(/,/g, ''));
-  }, [draftPrice]);
+    if (draftPrice !== null) {
+      setPrice(formatPrice(draftPrice).replace(/,/g, ''));
+      if (lastPrice !== undefined) setCondition(draftPrice >= lastPrice ? 'above' : 'below');
+    }
+  }, [draftPrice, lastPrice]);
 
   useEffect(() => {
     setPrice('');
@@ -49,7 +53,8 @@ export default function AlertsPanel(props: Props) {
 
   const numeric = Number(price);
   const valid = Number.isFinite(numeric) && numeric > 0;
-  const direction = valid && lastPrice !== undefined ? (numeric >= lastPrice ? 'above' : 'below') : null;
+  const inferred = valid && lastPrice !== undefined ? (numeric >= lastPrice ? 'above' : 'below') : null;
+  const direction = valid ? condition : inferred;
   const active = alerts.filter((a) => a.status === 'active');
   const triggered = alerts.filter((a) => a.status === 'triggered');
 
@@ -57,7 +62,7 @@ export default function AlertsPanel(props: Props) {
     e.preventDefault();
     if (!valid) return;
     setBusy(true);
-    if (await props.onCreate({ symbol, price: numeric, note })) {
+    if (await props.onCreate({ symbol, price: numeric, note, condition })) {
       setPrice('');
       setNote('');
     }
@@ -90,6 +95,14 @@ export default function AlertsPanel(props: Props) {
             )}
           </div>
         </label>
+        <div className="alert-cond" role="radiogroup" aria-label="Alert condition">
+          <button type="button" role="radio" aria-checked={condition === 'above'} className={condition === 'above' ? 'on' : ''} onClick={() => setCondition('above')}>
+            Price above
+          </button>
+          <button type="button" role="radio" aria-checked={condition === 'below'} className={condition === 'below' ? 'on' : ''} onClick={() => setCondition('below')}>
+            Price below
+          </button>
+        </div>
         <label className="field compact">
           <span>Message (optional)</span>
           <input value={note} maxLength={140} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Breakout above resistance" />

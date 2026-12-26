@@ -36,11 +36,32 @@ const TOOLS: { value: Tool; title: string; icon: React.ReactNode }[] = [
     ),
   },
   {
+    value: 'ray',
+    title: 'Ray',
+    icon: (
+      <>
+        <path d="M6 22L24 6" />
+        <circle cx="6" cy="22" r="2.5" fill="var(--bg)" />
+        <path d="M20 4l4 2-3 3" />
+      </>
+    ),
+  },
+  {
     value: 'hline',
     title: 'Horizontal line',
     icon: (
       <>
         <path d="M3 14h22" />
+        <circle cx="14" cy="14" r="2.5" fill="var(--bg)" />
+      </>
+    ),
+  },
+  {
+    value: 'vline',
+    title: 'Vertical line',
+    icon: (
+      <>
+        <path d="M14 3v22" />
         <circle cx="14" cy="14" r="2.5" fill="var(--bg)" />
       </>
     ),
@@ -69,6 +90,16 @@ const TOOLS: { value: Tool; title: string; icon: React.ReactNode }[] = [
     value: 'rect',
     title: 'Rectangle / zone',
     icon: <rect x="5" y="7" width="18" height="14" rx="2" fill="currentColor" fillOpacity="0.14" />,
+  },
+  {
+    value: 'range',
+    title: 'Price range',
+    icon: (
+      <>
+        <rect x="6" y="8" width="16" height="12" rx="1" fill="currentColor" fillOpacity="0.12" />
+        <path d="M6 20L22 8" />
+      </>
+    ),
   },
   {
     value: 'long',

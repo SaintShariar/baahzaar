@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 /** Original two-frame line icons. Frame B shows only while the flip animation runs. */
 type Frames = { a: ReactNode; b: ReactNode };
 
-export type FlipIconName = 'chart' | 'markets' | 'trade' | 'globe' | 'bell' | 'house' | 'calendar';
+export type FlipIconName = 'chart' | 'markets' | 'trade' | 'globe' | 'bell' | 'house' | 'calendar' | 'details';
 
 const ICONS: Record<FlipIconName, Frames> = {
   chart: {
@@ -65,6 +65,20 @@ const ICONS: Record<FlipIconName, Frames> = {
       <>
         <path d="M4 12L14 4l10 8M7 11v12h14V11M11 21l6-6M11.5 15.5h.01M16.5 20.5h.01" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M19 4.5v3" strokeLinecap="round" />
+      </>
+    ),
+  },
+  details: {
+    a: (
+      <>
+        <rect x="6" y="5" width="16" height="18" rx="2.5" />
+        <path d="M10 11h8M10 15h8M10 19h5" strokeLinecap="round" />
+      </>
+    ),
+    b: (
+      <>
+        <rect x="6" y="5" width="16" height="18" rx="2.5" />
+        <path d="M10 11h6M10 15h8M10 19h7" strokeLinecap="round" />
       </>
     ),
   },

@@ -1,9 +1,11 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { useFlip } from '../motion';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useFlip, useReducedMotion } from '../motion';
 import type { FlipMotion } from '../types';
 import { BrandLogo } from './Brand';
 
 type Props = { signedIn: boolean; onClose: () => void; onRegister: () => void };
+
+const at = (i: number) => ({ '--i': i }) as CSSProperties;
 
 /** Pixels of scroll per flipbook frame: every step swaps pose A and pose B. */
 const STEP_PX: Record<FlipMotion, number> = { off: 0, subtle: 90, full: 44 };
@@ -137,15 +139,6 @@ function GlobeArt() {
 }
 
 function CalendarArt() {
-  const rows = (
-    <>
-      {[0, 1, 2].map((i) => (
-        <g key={i}>
-          <circle className={i === 1 ? 'ta-led' : 'ta-accent'} cx="96" cy={176 + i * 0} r="0" />
-        </g>
-      ))}
-    </>
-  );
   return (
     <svg className="tour-art" viewBox="0 0 320 240" role="img" aria-label="Calendar whose page flips between two days">
       <rect className="ta-sheet-back" x="78" y="50" width="180" height="172" rx="16" />
@@ -153,7 +146,6 @@ function CalendarArt() {
       <path className="ta-band" d="M70 58a16 16 0 0116-16h148a16 16 0 0116 16v28H70z" />
       <rect className="ta-ring" x="110" y="30" width="10" height="26" rx="5" />
       <rect className="ta-ring" x="200" y="30" width="10" height="26" rx="5" />
-      {rows}
       {[0, 1, 2].map((i) => (
         <g key={i}>
           <circle className={i === 0 ? 'ta-led' : i === 1 ? 'ta-down' : 'ta-muted'} cx="98" cy={176 + i * 13} r="4" />
@@ -237,8 +229,8 @@ function AlertArt() {
         </linearGradient>
       </defs>
       <path className="ta-alert-line" d="M16 204H304" />
-      <rect className="ta-lcd" x="214" y="190" width="92" height="26" rx="13" />
-      <text className="ta-lcd-text ta-small" x="260" y="207" textAnchor="middle">ALERT 187.50</text>
+      <rect className="ta-lcd" x="196" y="164" width="96" height="26" rx="13" />
+      <text className="ta-lcd-text ta-small" x="244" y="181" textAnchor="middle">ALERT 187.50</text>
       <g className="pose-a">
         <Bell angle={-16} />
         <path className="ta-wave" d="M236 64q14 20 0 40M252 54q24 30 0 60" />
@@ -348,14 +340,15 @@ const SECTIONS: Section[] = [
   },
 ];
 
-function FlipCaption({ level }: { level: FlipMotion }) {
+function FlipCaption({ level, reduced }: { level: FlipMotion; reduced: boolean }) {
+  const label = reduced ? 'Reduced motion: frame 1 shown' : level === 'off' ? 'Flip motion is off' : 'Scroll to flip';
   return (
     <div className="flip-caption">
       <span className="flip-hint" aria-hidden="true">
         <span className="fh-page fh-a" />
         <span className="fh-page fh-b" />
       </span>
-      <span>{level === 'off' ? 'Flip motion is off' : 'Scroll to flip'}</span>
+      <span>{label}</span>
       <span className="frame-count" aria-hidden="true">
         <b className="fc-a">1</b>
         <b className="fc-b">2</b>
@@ -367,6 +360,7 @@ function FlipCaption({ level }: { level: FlipMotion }) {
 
 export default function Tour({ signedIn, onClose, onRegister }: Props) {
   const level = useFlip();
+  const reduced = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -447,19 +441,19 @@ export default function Tour({ signedIn, onClose, onRegister }: Props) {
       <section className="tour-section tour-hero">
         <div className="tour-hero-inner">
           <BrandLogo className="tour-logo tour-flip-in" />
-          <h1 className="tour-flip-in" style={{ '--i': 1 } as React.CSSProperties}>
+          <h1 className="tour-flip-in" style={at(1)}>
             Every market. One terminal.
           </h1>
-          <p className="tour-lede tour-flip-in" style={{ '--i': 2 } as React.CSSProperties}>
+          <p className="tour-lede tour-flip-in" style={at(2)}>
             Live charts, seven asset classes, an economic calendar and paper trading, right in your browser.
           </p>
-          <div className="tour-actions tour-flip-in" style={{ '--i': 3 } as React.CSSProperties}>
+          <div className="tour-actions tour-flip-in" style={at(3)}>
             <button className="btn primary" onClick={onClose}>
               Skip to terminal
             </button>
-            <a className="btn ghost" href="#tour-charts">
+            <button className="btn ghost" onClick={() => rootRef.current?.querySelector('#tour-charts')?.scrollIntoView({ behavior: 'smooth' })}>
               Take the tour
-            </a>
+            </button>
           </div>
           <div className="tour-scroll-cue" aria-hidden="true">
             <span className="cue-arrow cue-a" />
@@ -475,18 +469,18 @@ export default function Tour({ signedIn, onClose, onRegister }: Props) {
           <section key={s.id} id={`tour-${s.id}`} className={`tour-section tour-feature ${i % 2 ? 'flip-side' : ''}`}>
             <div className="tour-copy">
               <span className="tour-num tour-flip-in">{String(i + 1).padStart(2, '0')}</span>
-              <h2 className="tour-flip-in" style={{ '--i': 1 } as React.CSSProperties}>
+              <h2 className="tour-flip-in" style={at(1)}>
                 {s.title}
               </h2>
-              <p className="tour-flip-in" style={{ '--i': 2 } as React.CSSProperties}>
+              <p className="tour-flip-in" style={at(2)}>
                 {s.body}
               </p>
-              <ul className="tour-points tour-flip-in" style={{ '--i': 3 } as React.CSSProperties}>
+              <ul className="tour-points tour-flip-in" style={at(3)}>
                 {s.points.map((p) => (
                   <li key={p}>{p}</li>
                 ))}
               </ul>
-              <div className="tour-stat tour-flip-in" style={{ '--i': 4 } as React.CSSProperties}>
+              <div className="tour-stat tour-flip-in" style={at(4)}>
                 <b>{s.stat.value}</b>
                 <span>{s.stat.label}</span>
               </div>
@@ -497,7 +491,7 @@ export default function Tour({ signedIn, onClose, onRegister }: Props) {
                 <span className="flip-corner" aria-hidden="true" />
               </div>
               <figcaption>
-                <FlipCaption level={level} />
+                <FlipCaption level={level} reduced={reduced} />
               </figcaption>
             </figure>
           </section>
@@ -506,10 +500,10 @@ export default function Tour({ signedIn, onClose, onRegister }: Props) {
 
       <section className="tour-section tour-end">
         <h2 className="tour-flip-in">Ready when you are</h2>
-        <p className="tour-flip-in" style={{ '--i': 1 } as React.CSSProperties}>
+        <p className="tour-flip-in" style={at(1)}>
           Open the terminal now. You can come back to this tour from the top bar anytime.
         </p>
-        <div className="tour-actions tour-flip-in" style={{ '--i': 2 } as React.CSSProperties}>
+        <div className="tour-actions tour-flip-in" style={at(2)}>
           <button className="btn primary" onClick={onClose}>
             Open the terminal
           </button>

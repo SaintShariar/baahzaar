@@ -29,6 +29,7 @@ type Props = {
   interactive: boolean;
   onSelect: (id: string) => void;
   onHandleDown: (id: string, key: HandleKey, e: ReactPointerEvent) => void;
+  onBodyDown?: (id: string, e: ReactPointerEvent) => void;
 };
 
 const UP = '#16b979';
@@ -89,6 +90,7 @@ function DrawingLayer(props: Props) {
           onPointerDown={(e) => {
             e.stopPropagation();
             props.onSelect(id);
+            if (!d.locked) props.onBodyDown?.(id, e);
           }}
         >
           {path}
@@ -108,11 +110,48 @@ function DrawingLayer(props: Props) {
         if (editable) handles.push(handle(id, 'price', width / 2, y));
         break;
       }
-      case 'trend': {
+      case 'vline': {
+        const x = geo.x(d.time);
+        if (x === null) return null;
+        parts.push(<line key="l" x1={x} x2={x} y1={0} y2={height} stroke={color} strokeWidth={w} strokeDasharray="5 4" />);
+        parts.push(hit(<line key="h" x1={x} x2={x} y1={0} y2={height} />));
+        if (editable) handles.push(handle(id, 'a', x, height / 2));
+        break;
+      }
+      case 'trend':
+      case 'ray': {
         const x1 = geo.x(d.a.time), y1 = geo.y(d.a.price), x2 = geo.x(d.b.time), y2 = geo.y(d.b.price);
         if (x1 === null || y1 === null || x2 === null || y2 === null) return null;
-        parts.push(<line key="l" x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={w} strokeLinecap="round" />);
-        parts.push(hit(<line key="h" x1={x1} y1={y1} x2={x2} y2={y2} />));
+        let ex = x2, ey = y2;
+        if (d.kind === 'ray') {
+          const dx = x2 - x1, dy = y2 - y1;
+          if (dx !== 0 || dy !== 0) {
+            const tx = dx === 0 ? Infinity : ((dx > 0 ? width : 0) - x1) / dx;
+            const ty = dy === 0 ? Infinity : ((dy > 0 ? height : 0) - y1) / dy;
+            const tHit = Math.max(1, Math.min(tx > 0 ? tx : Infinity, ty > 0 ? ty : Infinity));
+            if (Number.isFinite(tHit)) {
+              ex = x1 + dx * tHit;
+              ey = y1 + dy * tHit;
+            }
+          }
+        }
+        parts.push(<line key="l" x1={x1} y1={y1} x2={ex} y2={ey} stroke={color} strokeWidth={w} strokeLinecap="round" />);
+        parts.push(hit(<line key="h" x1={x1} y1={y1} x2={ex} y2={ey} />));
+        if (editable) handles.push(handle(id, 'a', x1, y1), handle(id, 'b', x2, y2));
+        break;
+      }
+      case 'range': {
+        const x1 = geo.x(d.a.time), y1 = geo.y(d.a.price), x2 = geo.x(d.b.time), y2 = geo.y(d.b.price);
+        if (x1 === null || y1 === null || x2 === null || y2 === null) return null;
+        const up = d.b.price >= d.a.price;
+        const c = up ? UP : DOWN;
+        const delta = d.b.price - d.a.price;
+        const bars = geo.bars(d.a.time, d.b.time);
+        const label = `${delta >= 0 ? '+' : ''}${geo.fmt(delta)} (${pct(d.a.price, d.b.price)}) · ${bars} bar${Math.abs(bars) === 1 ? '' : 's'}`;
+        parts.push(<rect key="r" x={Math.min(x1, x2)} y={Math.min(y1, y2)} width={Math.abs(x2 - x1)} height={Math.abs(y2 - y1)} fill={c} fillOpacity={0.14} stroke={c} strokeDasharray="4 3" />);
+        parts.push(<line key="ln" x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} strokeWidth={1.5} />);
+        parts.push(<Tag key="t" x={(x1 + x2) / 2} y={up ? Math.min(y1, y2) - 14 : Math.max(y1, y2) + 14} text={label} fill={c} color="#fff" anchor="middle" />);
+        parts.push(hit(<rect key="h" className="fill-hit" x={Math.min(x1, x2)} y={Math.min(y1, y2)} width={Math.max(8, Math.abs(x2 - x1))} height={Math.max(8, Math.abs(y2 - y1))} />));
         if (editable) handles.push(handle(id, 'a', x1, y1), handle(id, 'b', x2, y2));
         break;
       }

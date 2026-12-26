@@ -49,7 +49,7 @@ export const ASSET_CLASSES: { value: AssetClass; label: string }[] = [
   { value: 'rates', label: 'Rates & Loans' },
 ];
 
-export type Interval = '1m' | '5m' | '15m' | '1h' | '4h' | '1d' | '1w';
+export type Interval = '1m' | '5m' | '15m' | '30m' | '1h' | '4h' | '1d' | '1w' | '1M';
 export type ChartType = 'candles' | 'hollow' | 'bars' | 'heikin' | 'line' | 'area' | 'baseline';
 export type ScaleMode = 'normal' | 'log' | 'percent';
 export type ChartLayout = '1' | '2' | '4';
@@ -85,6 +85,10 @@ export type IndicatorParams = {
   atrPeriod: number;
   stPeriod: number;
   stMult: number;
+  ichiConv: number;
+  ichiBase: number;
+  ichiSpan: number;
+  ichiDisp: number;
 };
 
 export const DEFAULT_INDICATOR_PARAMS: IndicatorParams = {
@@ -101,6 +105,10 @@ export const DEFAULT_INDICATOR_PARAMS: IndicatorParams = {
   atrPeriod: 14,
   stPeriod: 10,
   stMult: 3,
+  ichiConv: 9,
+  ichiBase: 26,
+  ichiSpan: 52,
+  ichiDisp: 26,
 };
 
 export type CustomScript = {
@@ -121,9 +129,12 @@ export type WatchlistTab = {
 export type Tool =
   | 'cursor'
   | 'trend'
+  | 'ray'
   | 'hline'
+  | 'vline'
   | 'fib'
   | 'rect'
+  | 'range'
   | 'channel'
   | 'text'
   | 'ruler'
@@ -139,9 +150,12 @@ export type DrawingStyle = { id?: string; color?: string; width?: number; hidden
 export type Drawing = DrawingStyle &
   (
     | { kind: 'hline'; price: number; label?: string }
+    | { kind: 'vline'; time: number }
     | { kind: 'trend'; a: ChartPoint; b: ChartPoint }
+    | { kind: 'ray'; a: ChartPoint; b: ChartPoint }
     | { kind: 'fib'; a: ChartPoint; b: ChartPoint }
     | { kind: 'rect'; a: ChartPoint; b: ChartPoint }
+    | { kind: 'range'; a: ChartPoint; b: ChartPoint }
     | { kind: 'channel'; a: ChartPoint; b: ChartPoint; offset: number }
     | { kind: 'text'; a: ChartPoint; text: string }
     | { kind: 'long'; a: ChartPoint; b: ChartPoint; stop: number; target: number }
@@ -243,15 +257,20 @@ export type TradeIdea = {
   createdAt: number;
 };
 
-export const INTERVALS: { value: Interval; label: string }[] = [
-  { value: '1m', label: '1m' },
-  { value: '5m', label: '5m' },
-  { value: '15m', label: '15m' },
-  { value: '1h', label: '1H' },
-  { value: '4h', label: '4H' },
-  { value: '1d', label: '1D' },
-  { value: '1w', label: '1W' },
+export const INTERVALS: { value: Interval; label: string; hint: string }[] = [
+  { value: '1m', label: '1m', hint: '1 minute' },
+  { value: '5m', label: '5m', hint: '5 minutes' },
+  { value: '15m', label: '15m', hint: '15 minutes' },
+  { value: '30m', label: '30m', hint: '30 minutes' },
+  { value: '1h', label: '1H', hint: '1 hour' },
+  { value: '4h', label: '4H', hint: '4 hours' },
+  { value: '1d', label: '1D', hint: '1 day' },
+  { value: '1w', label: '1W', hint: '1 week' },
+  { value: '1M', label: '1M', hint: '1 month' },
 ];
+
+/** Seconds, ticks and sub-minute bars are not offered: the market feeds do not supply them. */
+export const INTERVAL_NOTE = 'Feeds start at 1 minute. Seconds and tick charts are not available.';
 
 export const CHART_TYPES: { value: ChartType; label: string }[] = [
   { value: 'candles', label: 'Candles' },

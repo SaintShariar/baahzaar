@@ -10,6 +10,9 @@ const GROUPS: { title: string; rows: [string[], string][] }[] = [
       [['Shift', 'L'], 'Cycle chart layout (1, 2, 4)'],
       [['Shift', 'R'], 'Bar replay'],
       [['Shift', 'S'], 'Save chart as PNG'],
+      [['Shift', 'G'], 'Go to date'],
+      [['Shift', 'A'], 'Auto scale prices'],
+      [['Home'], 'Reset chart view'],
       [['A–Z'], 'Search symbols'],
     ],
   },
@@ -20,7 +23,7 @@ const GROUPS: { title: string; rows: [string[], string][] }[] = [
       [['Ctrl', 'Y'], 'Redo'],
       [['Ctrl', 'Shift', 'Z'], 'Redo'],
       [['Del'], 'Delete selected drawing'],
-      [['Shift', 'M'], 'Toggle magnet (snap to OHLC)'],
+      [['Shift', 'M'], 'Toggle magnet and snap crosshair to candles'],
     ],
   },
   {

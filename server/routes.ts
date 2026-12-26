@@ -232,7 +232,7 @@ meRouter.put('/settings', (req, res) => {
   res.status(204).end();
 });
 
-const CHART_KEY_RE = new RegExp(`^${SYMBOL_PATTERN}:(1m|5m|15m|1h|4h|1d|1w)$`);
+const CHART_KEY_RE = new RegExp(`^${SYMBOL_PATTERN}:(1m|5m|15m|30m|1h|4h|1d|1w|1M)$`);
 
 meRouter.get('/drawings/:key', (req, res) => {
   if (!CHART_KEY_RE.test(req.params.key)) throw badRequest('Invalid chart key');

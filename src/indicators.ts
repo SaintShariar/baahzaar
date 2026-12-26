@@ -210,14 +210,25 @@ function midHighLow(candles: Candle[], period: number): Series {
   return out;
 }
 
-export function ichimoku(candles: Candle[]) {
-  const conversion = midHighLow(candles, 9);
-  const base = midHighLow(candles, 26);
-  const spanA: Series = candles.map((_, i) =>
+export function ichimoku(candles: Candle[], conversionPeriod = 9, basePeriod = 26, spanPeriod = 52, displacement = 26) {
+  const conversion = midHighLow(candles, conversionPeriod);
+  const base = midHighLow(candles, basePeriod);
+  const rawA: Series = candles.map((_, i) =>
     conversion[i] !== null && base[i] !== null ? (conversion[i]! + base[i]!) / 2 : null,
   );
-  const spanB = midHighLow(candles, 52);
-  return { conversion, base, spanA, spanB };
+  const rawB = midHighLow(candles, spanPeriod);
+  const shift = Math.max(0, Math.round(displacement));
+  const spanA: Series = new Array(candles.length).fill(null);
+  const spanB: Series = new Array(candles.length).fill(null);
+  const lagging: Series = new Array(candles.length).fill(null);
+  for (let i = 0; i < candles.length; i++) {
+    if (i + shift < candles.length) {
+      spanA[i + shift] = rawA[i];
+      spanB[i + shift] = rawB[i];
+    }
+    if (i - shift >= 0) lagging[i - shift] = candles[i].close;
+  }
+  return { conversion, base, spanA, spanB, lagging, rawA, rawB };
 }
 
 export function supertrend(candles: Candle[], period = 10, mult = 3) {
@@ -298,7 +309,7 @@ export function technicalSummary(candles: Candle[]): { label: string; score: num
 }
 
 /**
- * Safe recursive-descent formula evaluator for custom mini-Pine scripts.
+ * Safe recursive-descent formula evaluator for custom overlay scripts.
  * Supports: close, open, high, low, volume, hl2, hlc3, ohlc4, numbers,
  * +, -, *, /, parentheses, and functions: sma, ema, rsi, atr, highest, lowest, abs.
  * Never uses eval or Function.

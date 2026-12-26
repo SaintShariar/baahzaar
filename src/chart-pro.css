@@ -883,7 +883,7 @@ kbd {
 /* ---------------------------------------------------------------------------
    Responsive
    --------------------------------------------------------------------------- */
-@media (max-width: 1280px) {
+@media (max-width: 1500px) {
   .ct-label {
     display: none;
   }
@@ -986,5 +986,113 @@ kbd {
 
   .app.zen .body {
     flex-direction: row;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Indicator settings, go-to date, legend chips, details panel
+   --------------------------------------------------------------------------- */
+.ind-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ind-row .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ind-row-actions {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.indicator-settings,
+.goto-modal {
+  width: min(380px, calc(100vw - 24px));
+}
+
+.ind-settings-body {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px 16px;
+}
+
+.ind-settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.legend-chip.is-hidden {
+  opacity: 0.55;
+}
+
+.legend-chip .chip-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.legend-chip .chip-val {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.legend-time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.details-panel {
+  padding: 12px 14px 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.alert-cond {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.alert-cond button {
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 12px;
+}
+
+.alert-cond button.on {
+  color: var(--text-strong);
+  background: var(--accent-soft);
+  border-color: rgb(var(--accent-rgb) / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legend-chip,
+  .alert-cond button,
+  .ind-row {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .intervals {
+    max-width: 52vw;
+    overflow-x: auto;
   }
 }

@@ -13,6 +13,7 @@ type Props = {
 
 const ITEMS: { id: Panel; label: string; shortLabel: string; icon: FlipIconName }[] = [
   { id: 'watchlist', label: 'Watchlist', shortLabel: 'Markets', icon: 'markets' },
+  { id: 'details', label: 'Symbol details', shortLabel: 'Details', icon: 'details' },
   { id: 'trade', label: 'Trade', shortLabel: 'Trade', icon: 'trade' },
   { id: 'research', label: 'Screener, News, Depth & Ideas', shortLabel: 'Hub', icon: 'globe' },
   { id: 'alerts', label: 'Alerts', shortLabel: 'Alerts', icon: 'bell' },
@@ -20,7 +21,7 @@ const ITEMS: { id: Panel; label: string; shortLabel: string; icon: FlipIconName 
 ];
 
 export default function RightRail({ panel, alertCount, positionCount, calendarOpen, onPanel, onClosePanel, onToggleCalendar }: Props) {
-  const badges: Record<Panel, number> = { watchlist: 0, alerts: alertCount, trade: positionCount, research: 0, loans: 0 };
+  const badges: Record<Panel, number> = { watchlist: 0, details: 0, alerts: alertCount, trade: positionCount, research: 0, loans: 0 };
   const chartOn = panel === null && !calendarOpen;
   return (
     <nav className="rail" aria-label="Panels">

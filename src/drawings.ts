@@ -6,9 +6,12 @@ export const DRAWING_COLORS = ['#f5a524', '#ffd166', '#00d9ff', '#16b979', '#ef4
 
 export const DRAWING_LABEL: Record<DrawingKind, string> = {
   hline: 'Horizontal line',
+  vline: 'Vertical line',
   trend: 'Trend line',
+  ray: 'Ray',
   fib: 'Fib retracement',
   rect: 'Zone',
+  range: 'Price range',
   channel: 'Parallel channel',
   text: 'Text note',
   long: 'Long position',
@@ -18,11 +21,14 @@ export const DRAWING_LABEL: Record<DrawingKind, string> = {
 /** Clicks needed to place each tool. */
 export const TOOL_POINTS: Partial<Record<Tool, number>> = {
   hline: 1,
+  vline: 1,
   text: 1,
   alert: 1,
   trend: 2,
+  ray: 2,
   fib: 2,
   rect: 2,
+  range: 2,
   ruler: 2,
   long: 2,
   short: 2,
@@ -31,11 +37,14 @@ export const TOOL_POINTS: Partial<Record<Tool, number>> = {
 
 export const TOOL_HINT: Partial<Record<Tool, string[]>> = {
   hline: ['Tap to place a horizontal line'],
+  vline: ['Tap a bar to place a vertical line'],
   text: ['Tap where the note should go'],
   alert: ['Tap a price level to set an alert'],
   trend: ['Tap the first point of the trend line', 'Tap the second point'],
+  ray: ['Tap the origin of the ray', 'Tap the direction point'],
   fib: ['Tap the swing start', 'Tap the swing end'],
   rect: ['Tap the first corner', 'Tap the opposite corner'],
+  range: ['Tap the first price', 'Tap the second price'],
   ruler: ['Tap where to start measuring', 'Tap where to stop'],
   long: ['Tap the entry', 'Tap the target (stop mirrors it)'],
   short: ['Tap the entry', 'Tap the target (stop mirrors it)'],

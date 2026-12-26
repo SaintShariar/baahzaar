@@ -30,12 +30,14 @@ import MarketStatus from './MarketStatus';
 import type { Theme } from '../theme';
 import ObjectTree, { DrawingEditBar } from './ObjectTree';
 import {
+  DEFAULT_INDICATOR_PARAMS,
   INDICATORS,
   type Candle,
   type ChartPoint,
   type ChartType,
   type Drawing,
   type IndicatorKey,
+  type IndicatorParams,
   type Interval,
   type PriceMarker,
   type ScaleMode,
@@ -196,6 +198,8 @@ type Props = {
   scaleMode: ScaleMode;
   compareSymbols: string[];
   indicators: Record<IndicatorKey, boolean>;
+  indicatorHidden?: Record<IndicatorKey, boolean>;
+  indicatorParams?: IndicatorParams;
   tool: Tool;
   theme: Theme;
   magnet: boolean;
@@ -214,11 +218,24 @@ type Props = {
   onScaleMode: (mode: ScaleMode) => void;
   onAddCompare?: () => void;
   onRemoveCompare?: (symbol: string) => void;
+  onToggleIndicator?: (k: IndicatorKey) => void;
+  onHideIndicator?: (k: IndicatorKey) => void;
+  onEditIndicator?: (k: IndicatorKey) => void;
 };
 
 const t = (time: number) => time as UTCTimestamp;
 
-const INTERVAL_SECONDS: Record<Interval, number> = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14_400, '1d': 86_400, '1w': 604_800 };
+const INTERVAL_SECONDS: Record<Interval, number> = {
+  '1m': 60,
+  '5m': 300,
+  '15m': 900,
+  '30m': 1800,
+  '1h': 3600,
+  '4h': 14_400,
+  '1d': 86_400,
+  '1w': 604_800,
+  '1M': 2_592_000,
+};
 const REPLAY_SPEEDS = [1, 2, 5, 10];
 
 function toLine(candles: Candle[], values: (number | null)[]) {
@@ -603,7 +620,8 @@ export default function Chart(props: Props) {
       const pt = pointAt(ev.clientX - box.left, ev.clientY - box.top);
       if (!pt) return;
       if (d.kind === 'hline') d.price = pt.price;
-      else if (key === 'a') {
+      else if (d.kind === 'vline') d.time = pt.time;
+      else if (key === 'a' && 'a' in d) {
         if (d.kind === 'long' || d.kind === 'short') {
           const delta = pt.price - d.a.price;
           d.target += delta;

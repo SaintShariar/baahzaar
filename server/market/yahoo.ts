@@ -10,10 +10,12 @@ const PLANS: Record<string, Plan> = {
   '1m': { interval: '1m', range: '5d', liveRange: '1d' },
   '5m': { interval: '5m', range: '1mo', liveRange: '1d' },
   '15m': { interval: '15m', range: '1mo', liveRange: '5d' },
+  '30m': { interval: '30m', range: '1mo', liveRange: '5d' },
   '1h': { interval: '60m', range: '6mo', liveRange: '5d' },
   '4h': { interval: '60m', range: '2y', liveRange: '1mo', bucket: 14_400 },
   '1d': { interval: '1d', range: '10y', liveRange: '5d' },
   '1w': { interval: '1wk', range: 'max', liveRange: '3mo' },
+  '1M': { interval: '1mo', range: 'max', liveRange: '5y' },
 };
 
 const KINDS: Record<string, InstrumentKind> = {
@@ -63,7 +65,7 @@ async function getJson(url: string): Promise<any> {
 
 export type ChartResult = { meta: any; candles: Candle[] };
 
-const STEP: Record<string, number> = { '1m': 60, '5m': 300, '15m': 900, '60m': 3600, '1d': 86_400, '1wk': 604_800 };
+const STEP: Record<string, number> = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '60m': 3600, '1d': 86_400, '1wk': 604_800, '1mo': 2_592_000 };
 
 /**
  * While a bar is forming, Yahoo appends it stamped with the latest trade time

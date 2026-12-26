@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from 'react';
 import { LAYOUT_CELLS } from '../hooks';
-import type { ChartCell, ChartLayout, ChartType, IndicatorKey, PriceMarker, ScaleMode, Ticker, Tool } from '../types';
+import type { ChartCell, ChartLayout, ChartType, IndicatorKey, IndicatorParams, PriceMarker, ScaleMode, Ticker, Tool } from '../types';
 import type { Theme } from '../theme';
 import Chart, { type ChartHandle, type ChartStatus } from './Chart';
 
@@ -15,6 +15,8 @@ type Props = {
   scaleMode: ScaleMode;
   compareSymbols: string[];
   indicators: Record<IndicatorKey, boolean>;
+  indicatorHidden: Record<IndicatorKey, boolean>;
+  indicatorParams: IndicatorParams;
   magnet: boolean;
   syncCrosshair: boolean;
   tool: Tool;
@@ -32,6 +34,9 @@ type Props = {
   onCloseObjects: () => void;
   onScaleMode: (m: ScaleMode) => void;
   onRemoveCompare: (s: string) => void;
+  onToggleIndicator: (k: IndicatorKey) => void;
+  onHideIndicator: (k: IndicatorKey) => void;
+  onEditIndicator: (k: IndicatorKey) => void;
   children?: ReactNode;
 };
 
@@ -60,6 +65,8 @@ export default function ChartStage(props: Props) {
                 scaleMode={props.scaleMode}
                 compareSymbols={active ? props.compareSymbols : []}
                 indicators={props.indicators}
+                indicatorHidden={props.indicatorHidden}
+                indicatorParams={props.indicatorParams}
                 tool={props.tool}
                 theme={props.theme}
                 magnet={props.magnet}
@@ -77,6 +84,9 @@ export default function ChartStage(props: Props) {
                 onCloseObjects={props.onCloseObjects}
                 onScaleMode={props.onScaleMode}
                 onRemoveCompare={active ? props.onRemoveCompare : undefined}
+                onToggleIndicator={active ? props.onToggleIndicator : undefined}
+                onHideIndicator={active ? props.onHideIndicator : undefined}
+                onEditIndicator={active ? props.onEditIndicator : undefined}
               />
             </div>
           );
