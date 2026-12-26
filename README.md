@@ -2,6 +2,8 @@
 
 A real-time multi-asset charting and paper-trading terminal. Baahzaar is an OSRU Group company.
 
+**Live site:** [baahzaar.store](https://baahzaar.store)
+
 ## Features
 
 - Markets: stocks and ETFs, world indices, forex, crypto, commodities, real estate
